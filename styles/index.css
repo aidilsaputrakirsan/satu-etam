@@ -1,0 +1,116 @@
+/*
+ * Arah desain = sama dengan asli-atau-hoaks (konsep SIMFONI, versi terang): judul sans tebal dua warna (hitam + biru), aksen teal,
+ * garis tipis, label mono huruf kecil, diagram yang bercerita per klik (komponen di components/).
+ * Tanpa tabel, badge/pil status, kotak-kotak, atau grid kartu. Teal = sudah jalan / baik, biru = usulan / bagian kunci judul, merah = masalah, kuning = perlu perhatian.
+ * Latar + jaringan titik dilukis global-bottom.vue (.slidev-layout transparan).
+ */
+:root {
+  --latar: #f6f7f9;
+  --permukaan: #ffffff;
+  --teks: #10131a;
+  --redup: #4a5160;
+  --samar: #7b8190;
+  --garis: #e1e4ea;
+  --garis-kuat: #cbd0d9;
+  --biru: #1f62d6;
+  --aksen: #0b7a6e;
+  --merah: #c0392b;
+  --kuning: #a86b00;
+  --sudut: 16px;
+}
+
+.slidev-layout {
+  background: transparent;
+  color: var(--teks);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 21px;
+  line-height: 1.5;
+  padding: 92px 80px 72px;
+}
+.slidev-layout h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--teks);
+  max-width: 1100px;
+  margin-bottom: 0;
+}
+.slidev-layout h1 + p { opacity: 1; }
+.slidev-layout h2 { font-weight: 700; font-size: 25px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 8px; }
+.slidev-layout b, .slidev-layout strong { color: inherit; font-weight: 700; }
+.slidev-layout p, .slidev-layout li { color: var(--teks); }
+.slidev-layout ul { list-style: none; padding-left: 0; }
+.slidev-layout ul li { line-height: 1.4; padding-left: 1.2em; position: relative; margin: 0.4em 0; }
+.slidev-layout ul li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--aksen); }
+
+.biru { color: var(--biru) !important; }
+.aksen { color: var(--aksen) !important; }
+.merah { color: var(--merah) !important; }
+.kuning { color: var(--kuning) !important; }
+.redup { color: var(--redup) !important; }
+.samar { color: var(--samar) !important; }
+.mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: 'tnum'; }
+.label-kolom { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--aksen) !important; margin: 0; }
+
+/* Baris bernomor */
+.baris { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--garis); align-items: center; }
+.baris:last-child { border-bottom: 1px solid var(--garis); }
+.baris .no { font-weight: 800; color: var(--aksen); font-size: 22px; }
+.baris .nama { font-weight: 700; font-size: 23px; line-height: 1.2; letter-spacing: -0.015em; }
+.baris .ket { color: var(--redup); font-size: 18px; line-height: 1.4; }
+
+/* Catatan sumber di dasar slide */
+.slidev-layout .sumber { position: absolute; left: 80px; right: 180px; bottom: 26px; font-size: 13px; color: var(--samar); line-height: 1.4; margin: 0; }
+
+/* Angka sorotan */
+.slidev-layout p.sorot-kecil, .slidev-layout .sorot-kecil { font-weight: 800; font-size: 48px; line-height: 1.05; margin: 0 0 4px; letter-spacing: -0.03em; }
+.angka-baris p { margin: 0; }
+.angka-baris p.redup { font-size: 17px; }
+
+/* Sampul */
+.sampul.slidev-layout { padding: 60px 80px 52px; display: flex; flex-direction: column; justify-content: space-between; }
+.sampul h1 { font-size: 64px; max-width: 1000px; }
+.sampul .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; border-top: 1px solid var(--garis-kuat); padding-top: 16px; font-size: 17px; }
+.sampul .meta p { margin: 0; }
+
+/* Slide pernyataan (latar sedikit lebih tegas dilukis global-bottom) */
+.malam.slidev-layout { background: transparent; }
+
+/* Pertanyaan pancingan di bawah catatan <Sorot> (isi slot) */
+li.pancing { list-style: none; margin: 18px 0 0; padding: 14px 0 0 0; border-top: 2px solid var(--teks); font-size: 19px; line-height: 1.4; }
+
+/* Slide liar's dividend: dua arah */
+.dua-arah { margin-top: 44px; border-top: 1px solid var(--garis-kuat); }
+.dua-arah > div { display: grid; grid-template-columns: 170px 120px 1fr; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--garis-kuat); font-size: 24px; }
+.panah-teks { position: relative; height: 2px; background: var(--teks); }
+.panah-teks::after { content: ''; position: absolute; right: -2px; top: -5px; border: solid var(--teks); border-width: 0 2px 2px 0; padding: 4px; transform: rotate(-45deg); }
+.panah-teks.merah { background: var(--merah); }
+.panah-teks.merah::after { border-color: var(--merah); }
+
+/* Potret pembicara & kontak */
+.potret { background: #e7ebf0; border-radius: var(--sudut); overflow: hidden; height: 330px; }
+.potret img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+.logo-sebaris { display: inline-block; width: 1.05em; height: 1.05em; border-radius: 0.26em; vertical-align: -0.16em; margin-right: 0.25em; }
+.ikuti { display: flex; align-items: center; gap: 14px; }
+.ikuti img { width: 76px; height: 76px; border-radius: 8px; display: block; flex: none; }
+.ikuti p { margin: 0; font-size: 16px; line-height: 1.35; }
+
+/* Pengungkapan bertahap */
+.slidev-vclick-target { transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+.slidev-vclick-hidden { transform: translateY(10px); }
+.slidev-layout h1 { animation: judul-masuk .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes judul-masuk { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .slidev-layout h1 { animation: none; }
+  .slidev-vclick-hidden { transform: none; }
+}
+
+/* Kartu warna latihan antar-Polres (hijau / kuning / merah) */
+.kartu { display: block; width: 34px; height: 46px; border-radius: 5px; box-shadow: 0 2px 6px rgba(16, 19, 26, .18); transform: rotate(-6deg); }
+
+/* ---- Satu Etam ---- */
+.sampul-isi { display: grid; grid-template-columns: 1fr 520px; gap: 16px; align-items: center; flex: 1; }
+.sampul .sampul-isi h1 { font-size: 56px; }
+.malam.slidev-layout h1 { font-size: 50px; max-width: 1060px; }
