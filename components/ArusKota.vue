@@ -13,17 +13,17 @@ const k = computed(() => (isPrintMode.value ? 99 : $clicks.value))
 const W = 560, H = 440
 const vb = bingkai(wilayah.kota.bbox, { W, H, pad: 0.16 })
 const s = vb.w / W
-// [nama, lon, lat, arah keluar (derajat, 0 = timur, 90 = selatan), label di kanan titik?]
+// [nama, lon, lat, arah keluar (derajat, 0 = timur, 90 = selatan), label: [dx, dy, anchor] dalam piksel layar]
 const PINTU = [
-  ['Bandara Sepinggan', 116.8947, -1.2683, 100, true],
-  ['Pelabuhan Semayang', 116.8060, -1.2690, 150, false],
-  ['Penyeberangan Kariangau', 116.7950, -1.1700, 200, true],
-  ['Terminal Batu Ampar', 116.8640, -1.2150, 300, false],
-  ['Tol Balikpapan–Samarinda', 116.9000, -1.1420, 290, false],
-].map(([nama, lon, lat, arah, kanan], i) => {
+  ['Bandara Sepinggan', 116.8947, -1.2683, 100, [14, 20, 'start']],
+  ['Pelabuhan Semayang', 116.8060, -1.2690, 150, [-14, -10, 'end']],
+  ['Penyeberangan Kariangau', 116.7950, -1.1700, 200, [12, 26, 'start']],
+  ['Terminal Batu Ampar', 116.8640, -1.2150, 300, [14, 18, 'start']],
+  ['Tol Balikpapan–Samarinda', 116.9000, -1.1420, 290, [14, 5, 'start']],
+].map(([nama, lon, lat, arah, [dx, dy, anchor]], i) => {
   const [x, y] = proyeksi(lon, lat)
   const a = (arah * Math.PI) / 180, L = 70 * s
-  return { nama, x, y, ox: x + Math.cos(a) * L, oy: y + Math.sin(a) * L, i, kiri: kanan }
+  return { nama, x, y, ox: x + Math.cos(a) * L, oy: y + Math.sin(a) * L, i, lx: x + dx * s, ly: y + dy * s, anchor }
 })
 
 const cara = [
@@ -48,8 +48,13 @@ const cara = [
             <animateMotion :path="`M${p.x} ${p.y} L${p.ox} ${p.oy}`" :dur="2.6 + p.i * 0.2 + 's'" :begin="n * 1.1 + 's'" repeatCount="indefinite" />
           </circle>
         </template>
+        <template v-else>
+          <!-- ekspor: arus digambar diam (dua masuk, satu keluar) -->
+          <circle v-for="t in [0.3, 0.65]" :key="'pm' + t" :cx="p.ox + (p.x - p.ox) * t" :cy="p.oy + (p.y - p.oy) * t" :r="3.2 * s" fill="#0b7a6e" />
+          <circle :cx="p.x + (p.ox - p.x) * 0.85" :cy="p.y + (p.oy - p.y) * 0.85" :r="3.2 * s" fill="#1f62d6" />
+        </template>
         <circle :cx="p.x" :cy="p.y" :r="7 * s" fill="#10131a" stroke="#fff" :stroke-width="2 * s" />
-        <text :x="p.x + (p.kiri ? 12 : -12) * s" :y="p.y + (p.kiri ? 18 : -10) * s" :text-anchor="p.kiri ? 'start' : 'end'" :font-size="13 * s" class="nama">{{ p.nama }}</text>
+        <text :x="p.lx" :y="p.ly" :text-anchor="p.anchor" :font-size="13 * s" :stroke-width="4 * s" class="nama">{{ p.nama }}</text>
       </g>
       <!-- garis privasi: lingkar kota -->
       <g :class="['muncul', { ya: k >= 3 }]">
@@ -63,7 +68,15 @@ const cara = [
       <div class="legenda muncul" :class="{ ya: k >= 1 }">
         <span><i class="masuk" /> masuk</span><span><i class="keluar" /> keluar</span><span class="samar">posisi pintu perkiraan · arus ilustrasi</span>
       </div>
-      <Transition name="ganti" mode="out-in">
+      <div v-if="isPrintMode" class="isi ringkas">
+        <p class="label-kolom">tiga cara menghitung</p>
+        <div v-for="(c, i) in cara" :key="c.judul" class="baris-r"><span class="no">0{{ i + 1 }}</span><p><b>{{ c.judul }}.</b> {{ c.isi }}</p></div>
+        <p class="label-kolom" style="margin-top: 14px !important">garis privasi (lingkar merah)</p>
+        <p class="ket">Pemkot menerima angka per jam, per pintu, per asal-tujuan. Nama tetap di Imigrasi, maskapai, dan operator.</p>
+        <p class="label-kolom" style="margin-top: 14px !important">pintu terdekat</p>
+        <p class="ket">Satu-satunya jalur bernama: lapor tamu & pindah-datang lewat ketua RT, karena warga sendiri yang melapor.</p>
+      </div>
+      <Transition v-else name="ganti" mode="out-in">
         <div v-if="k >= 4" key="4" class="isi">
           <p class="label-kolom">pintu terdekat</p>
           <p class="judul">Pintu paling dekat ke warga tetap <span class="aksen">RT</span>.</p>
@@ -94,13 +107,13 @@ const cara = [
 <style scoped>
 .arus { display: grid; grid-template-columns: 560px 1fr; gap: 36px; align-items: center; font-family: 'Plus Jakarta Sans', sans-serif; }
 svg { border-radius: 14px; border: 1px solid #e1e4ea; display: block; }
-.nama { font-weight: 700; fill: #10131a; paint-order: stroke; stroke: #fff; stroke-width: 0; }
+.nama { font-weight: 700; fill: #10131a; paint-order: stroke; stroke: #e9edf2; stroke-linejoin: round; }
 .muncul { opacity: 0; transition: opacity .5s ease; }
 .muncul.ya { opacity: 1; }
 .legenda { display: flex; gap: 16px; font-size: 14px; color: #4a5160; margin-bottom: 14px; }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 .masuk { background: #0b7a6e; } .keluar { background: #1f62d6; }
-.samar { color: #7b8190; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.samar { color: #646a78; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
 .isi p { margin: 0; }
 .judul { font-weight: 800; font-size: 30px; line-height: 1.18; letter-spacing: -0.02em; margin: 6px 0 12px !important; }
 .aksen { color: #0b7a6e; }
@@ -109,7 +122,10 @@ svg { border-radius: 14px; border: 1px solid #e1e4ea; display: block; }
 .no { font-family: 'JetBrains Mono', monospace; color: #0b7a6e; font-weight: 700; font-size: 14px; padding-top: 3px; }
 .sub { font-weight: 800; font-size: 19px; }
 .cara .ket { font-size: 15px; margin-top: 2px !important; }
-.contoh { font-size: 13px; color: #1f62d6; margin-top: 4px !important; }
+.ringkas .ket { font-size: 15px; }
+.baris-r { display: grid; grid-template-columns: 34px 1fr; padding: 6px 0; border-top: 1px solid #e1e4ea; font-size: 15px; line-height: 1.4; color: #4a5160; }
+.baris-r b { color: #10131a; }
+.contoh { font-size: 14px; color: #1f62d6; margin-top: 4px !important; }
 .ganti-enter-active, .ganti-leave-active { transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
 .ganti-enter-from { opacity: 0; transform: translateY(10px); }
 .ganti-leave-to { opacity: 0; transform: translateY(-6px); }

@@ -4,12 +4,17 @@
  * Tanpa tabel, badge/pil status, kotak-kotak, atau grid kartu. Teal = sudah jalan / baik, biru = usulan / bagian kunci judul, merah = masalah, kuning = perlu perhatian.
  * Latar + jaringan titik dilukis global-bottom.vue (.slidev-layout transparan).
  */
+/* Font lokal (OFL, lihat styles/fonts/): presentasi tetap utuh tanpa internet. slides.md → fonts.provider: none */
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: block; src: url('./fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: italic; font-weight: 200 800; font-display: block; src: url('./fonts/plus-jakarta-sans-latin-wght-italic.woff2') format('woff2-variations'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: block; src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'); }
+
 :root {
   --latar: #f6f7f9;
   --permukaan: #ffffff;
   --teks: #10131a;
   --redup: #4a5160;
-  --samar: #7b8190;
+  --samar: #646a78; /* ≥ 4,5:1 di atas latar, tetap terbaca di proyektor */
   --garis: #e1e4ea;
   --garis-kuat: #cbd0d9;
   --biru: #1f62d6;
@@ -36,6 +41,7 @@
   color: var(--teks);
   max-width: 1100px;
   margin-bottom: 0;
+  text-wrap: balance; /* tidak ada satu kata tertinggal di baris kedua */
 }
 .slidev-layout h1 + p { opacity: 1; }
 .slidev-layout h2 { font-weight: 700; font-size: 25px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 8px; }
@@ -62,7 +68,7 @@
 .baris .ket { color: var(--redup); font-size: 18px; line-height: 1.4; }
 
 /* Catatan sumber di dasar slide */
-.slidev-layout .sumber { position: absolute; left: 80px; right: 180px; bottom: 26px; font-size: 13px; color: var(--samar); line-height: 1.4; margin: 0; }
+.slidev-layout .sumber { position: absolute; left: 80px; right: 180px; bottom: 24px; font-size: 14px; color: var(--samar); line-height: 1.4; margin: 0; }
 
 /* Angka sorotan */
 .slidev-layout p.sorot-kecil, .slidev-layout .sorot-kecil { font-weight: 800; font-size: 48px; line-height: 1.05; margin: 0 0 4px; letter-spacing: -0.03em; }
@@ -71,7 +77,7 @@
 
 /* Sampul */
 .sampul.slidev-layout { padding: 60px 80px 52px; display: flex; flex-direction: column; justify-content: space-between; }
-.sampul h1 { font-size: 64px; max-width: 1000px; }
+.sampul h1 { font-size: 64px; max-width: 1000px; text-wrap: wrap; }
 .sampul .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; border-top: 1px solid var(--garis-kuat); padding-top: 16px; font-size: 17px; }
 .sampul .meta p { margin: 0; }
 
@@ -117,3 +123,11 @@ li.pancing { list-style: none; margin: 18px 0 0; padding: 14px 0 0 0; border-top
 .logo-sampul { height: 74px; width: auto; margin: 0 0 18px -6px; display: block; }
 .logo-penutup { height: 120px; width: auto; margin: 0 auto 26px; display: block; }
 .malam.slidev-layout .logo-penutup + h1 { margin: 0 auto; }
+
+/* Risiko → jawaban: masalah (merah) mengalir ke jawabannya (teal) */
+.baris.risiko { grid-template-columns: 1fr 90px 1.1fr; padding: 20px 0; }
+.risiko .nama { position: relative; padding-left: 22px; }
+.risiko .nama::before { content: ''; position: absolute; left: 0; top: .42em; width: 10px; height: 10px; border-radius: 50%; background: var(--merah); }
+.risiko .panah { position: relative; height: 2px; background: linear-gradient(90deg, var(--merah), var(--aksen)); }
+.risiko .panah::after { content: ''; position: absolute; right: -1px; top: -5px; border: solid var(--aksen); border-width: 0 2px 2px 0; padding: 4px; transform: rotate(-45deg); }
+.risiko .ket { color: var(--teks); font-size: 19px; border-left: 3px solid var(--aksen); padding-left: 16px; }

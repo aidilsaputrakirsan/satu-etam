@@ -9,11 +9,11 @@ const { $clicks } = useSlideContext()
 const { isPrintMode } = useNav()
 const k = computed(() => (isPrintMode.value ? 99 : $clicks.value))
 
-const W = 1120, H = 330
-const warga = { x: 150, y: H / 2 }
-const sumber = { x: 520, y: H / 2 }
+const W = 1120, H = 400
+const warga = { x: 150, y: 165 }
+const sumber = { x: 520, y: 165 }
 const loket = ['Kelurahan', 'Disdukcapil', 'Dinas Sosial', 'Puskesmas', 'Sekolah', 'Bank / BPJS'].map((n, i) => ({
-  nama: n, x: 900, y: 30 + i * 54,
+  nama: n, x: 860, y: 30 + i * 54,
 }))
 const kurva = (a, b) => `M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.x) / 2} ${b.y}, ${b.x} ${b.y}`
 </script>
@@ -23,7 +23,7 @@ const kurva = (a, b) => `M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.
     <!-- 1: setiap loket meminta ulang -->
     <g :class="['lapis', { ya: k >= 1 }]">
       <path v-for="(l, i) in loket" :key="'m' + i" :d="kurva(warga, { x: l.x - 14, y: l.y })" stroke="#c0392b" stroke-width="1.6"
-            stroke-dasharray="5 6" class="alir" :style="{ animationDelay: i * 0.12 + 's', opacity: k >= 2 ? 0.12 : 1 }" />
+            stroke-dasharray="5 6" class="alir" :style="{ animationDelay: i * 0.12 + 's', opacity: k >= 2 ? 0.28 : 1 }" />
     </g>
     <!-- 2: sekali isi -->
     <g :class="['lapis', { ya: k >= 2 }]">
@@ -43,7 +43,14 @@ const kurva = (a, b) => `M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.
     <g v-for="(l, i) in loket" :key="l.nama">
       <circle :cx="l.x - 10" :cy="l.y" r="5" :fill="k >= 2 ? '#0b7a6e' : k >= 1 ? '#c0392b' : '#cbd0d9'" />
       <text :x="l.x + 6" :y="l.y + 6" class="loket">{{ l.nama }}</text>
-      <text v-if="k === 1" :x="l.x + 150" :y="l.y + 6" class="kecil merah" text-anchor="start">fotokopi KK lagi</text>
+      <text v-if="k >= 1" :x="l.x + 136" :y="l.y + 6" class="kecil merah" :class="{ coret: k >= 2 }" text-anchor="start">fotokopi KK lagi</text>
+    </g>
+    <!-- keterangan: masalah tetap terbaca di samping solusinya (juga di PDF) -->
+    <g :class="['lapis', { ya: k >= 2 }]" class="ket-bawah">
+      <line x1="80" x2="116" :y1="H - 34" :y2="H - 34" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 6" />
+      <text x="126" :y="H - 29" class="kecil"><tspan class="merah tebal-kecil">Hari ini:</tspan> setiap loket meminta fotokopi KK sendiri, menyimpan salinannya sendiri.</text>
+      <line x1="80" x2="116" :y1="H - 8" :y2="H - 8" stroke="#0b7a6e" stroke-width="3" />
+      <text x="126" :y="H - 3" class="kecil"><tspan class="aksen tebal-kecil">Satu Etam:</tspan> diisi sekali di RT, loket mengambil lewat satu jalur yang tercatat.</text>
     </g>
   </svg>
 </template>
@@ -55,6 +62,9 @@ const kurva = (a, b) => `M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.
 .kecil { font-size: 14px; fill: #4a5160; }
 .tebal { font-weight: 800; font-size: 20px; }
 .aksen { fill: #0b7a6e; } .merah { fill: #c0392b; }
+.coret { text-decoration: line-through; opacity: .6; }
+.tebal-kecil { font-weight: 700; }
+.ket-bawah .kecil { font-size: 16px; }
 .lapis { opacity: 0; transition: opacity .5s ease; }
 .lapis.ya { opacity: 1; }
 .alir { stroke-dasharray: 5 6; animation: alir 1.2s linear infinite; transition: opacity .5s; }

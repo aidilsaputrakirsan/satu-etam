@@ -1,5 +1,5 @@
 <script setup>
-// Garis waktu 2026: sistem iuran RT 44 tumbuh jadi Satu Etam. Tanggal = migrasi di repo sepingganbaru-rt.
+// Garis waktu 2026: sistem iuran RT 44 tumbuh jadi Satu Etam. Tanggal = riwayat migrasi basis data aplikasi.
 // Per klik (frontmatter `clicks: 4`): 1 RT 44 · 2 pengurus RT & multi-RT · 3 pemkot & Satu Data · 4 peta rumah + "berikutnya".
 import { computed } from 'vue'
 import { useSlideContext, useNav } from '@slidev/client'
@@ -43,8 +43,8 @@ const maju = computed(() => {
     <g class="muncul" :class="{ ya: k >= 4 }">
       <line :x1="952" :x2="1080" :y1="Y" :y2="Y" stroke="#1f62d6" stroke-width="2.4" stroke-dasharray="6 7" />
       <path :d="`M1072 ${Y - 8} L1082 ${Y} L1072 ${Y + 8}`" stroke="#1f62d6" stroke-width="2.4" />
-      <text x="1080" :y="Y - 18" text-anchor="end" class="judul biru">Satu Etam</text>
-      <text x="1080" :y="Y + 26" text-anchor="end" class="ket biru">satu kota</text>
+      <text x="1080" :y="Y - 18" text-anchor="end" class="judul biru">usulan: satu kota</text>
+      <text x="1080" :y="Y + 26" text-anchor="end" class="ket biru">1.784 RT, yang dibahas hari ini</text>
     </g>
 
     <g v-for="p in peristiwa" :key="p.judul" class="muncul" :class="{ ya: k >= p.grup }">
@@ -58,9 +58,9 @@ const maju = computed(() => {
 
 <style scoped>
 .jejak { font-family: 'Plus Jakarta Sans', sans-serif; overflow: visible; }
-.bln { font: 13px 'JetBrains Mono', monospace; fill: #7b8190; }
-.judul { font-size: 17px; font-weight: 800; fill: #10131a; letter-spacing: -0.01em; }
-.ket { font-size: 13.5px; fill: #4a5160; }
+.bln { font: 13px 'JetBrains Mono', monospace; fill: #646a78; }
+.judul { font-size: 18px; font-weight: 800; fill: #10131a; letter-spacing: -0.01em; }
+.ket { font-size: 14.5px; fill: #4a5160; }
 .biru { fill: #1f62d6; }
 .maju { transition: stroke-dashoffset .8s cubic-bezier(.45,.05,.25,1); }
 .muncul { opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }

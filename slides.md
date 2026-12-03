@@ -9,8 +9,7 @@ canvasWidth: 1280
 fonts:
   sans: Plus Jakarta Sans
   mono: JetBrains Mono
-  weights: '400,500,600,700,800'
-  italic: true
+  provider: none # font lokal di styles/fonts (@font-face di styles/index.css): aman tanpa internet
 transition: fade
 drawings:
   persist: false
@@ -21,7 +20,7 @@ class: sampul
 <div class="sampul-isi">
 <div>
 <img src="/logo-satuetam.png" alt="Logo Satu Etam" class="logo-sampul">
-<p class="mono redup" style="font-size:16px">[Nama acara] · [Mitra] · [Tanggal]</p>
+<p class="mono redup" style="font-size:16px">[Nama acara] · Bappeda Kota Balikpapan · [Tanggal]</p>
 
 # Satu <span class="aksen">Etam</span>. <span class="biru">Dari satu RT ke satu kota.</span>
 
@@ -37,12 +36,12 @@ class: sampul
 <p class="redup">Pengembang Satu Etam</p>
 </div>
 <div style="text-align:right">
-<p class="redup mono" style="font-size:14px">draf konsep</p>
+<p class="redup">Balikpapan, 2026</p>
 </div>
 </div>
 
 <!--
-DRAF KONSEP. Audiens, acara, dan durasi belum ditentukan — sesuaikan placeholder di atas.
+Audiens: Bappeda Kota Balikpapan (tujuan: pendanaan). Isi nama acara & tanggal di atas.
 Pembuka: gambar di kanan adalah batas resmi enam kecamatan Balikpapan. Titik-titiknya adalah 34 kelurahan,
 dan semuanya menarik garis ke satu simpul. Itu inti hari ini: banyak pintu, satu data.
 "Etam" artinya "kita". Sistem ini milik kita, bukan milik satu dinas.
@@ -94,7 +93,7 @@ clicks: 4
 <JejakTumbuh />
 </div>
 
-<p class="sumber">Tanggal = riwayat migrasi basis data aplikasi Satu Etam (repo sepingganbaru-rt), 2026.</p>
+<p class="sumber">Tanggal = riwayat pengembangan aplikasi Satu Etam, 2026.</p>
 
 <!--
 [klik 1] Februari: awalnya hanya iuran RT 44 Sepinggan Baru, 142 rumah. Mei: data warga, KTP/KK.
@@ -116,39 +115,32 @@ clicks: 2
 <SeribuRt />
 </div>
 
-<p class="sumber">Jumlah RT per kelurahan: Bappeda Kota Balikpapan via Portal Satu Data Balikpapan (tahun data tidak dicantumkan di dataset).</p>
+<p class="sumber">Jumlah RT per kelurahan: Bappeda Kota Balikpapan via Portal Satu Data Balikpapan (tahun data tidak dicantumkan di dataset). Batas wilayah: Satu Data Balikpapan. Letak titik di dalam kelurahan = ilustrasi.</p>
 
 <!--
+Peta = batas resmi kecamatan & kelurahan. Setiap titik = satu RT, jumlahnya per kelurahan sesuai data Bappeda.
+Letak titik di dalam kelurahan disebar rata (ilustrasi), bukan lokasi RT sebenarnya.
 [klik 1] Lima titik hijau: RT 44, 46, 47, 56, dan 64 di Kelurahan Sepinggan Baru yang sudah memakai Satu Etam.
-[klik 2] 1.784 titik = semua RT di Balikpapan. Kerja kita bukan membangun 1.784 sistem, tetapi membuat
+[klik 2] Gelombang: 1.784 titik = semua RT di Balikpapan. Kerja kita bukan membangun 1.784 sistem, tetapi membuat
 satu pola yang cukup sederhana sehingga ketua RT mana pun bisa memakainya.
 -->
 
 ---
 bagian: Ukuran keberhasilan
+clicks: 3
 ---
 
 # Tiga kata di tujuan tadi harus <span class="biru">bisa diukur</span>
 
-<div style="margin-top:36px">
-<div class="baris" v-click>
-<span class="no">01</span>
-<span class="nama">Cepat</span>
-<span class="ket">Setiap layanan punya batas waktu yang tertulis. Sistem mencatat jam masuk dan jam selesai, bukan perkiraan.</span>
-</div>
-<div class="baris" v-click>
-<span class="no">02</span>
-<span class="nama">Transparan</span>
-<span class="ket">Setiap permohonan dan aduan punya jejak yang bisa dibuka pemohonnya sendiri: sedang di meja siapa, sejak kapan.</span>
-</div>
-<div class="baris" v-click>
-<span class="no">03</span>
-<span class="nama">Berorientasi pada masyarakat</span>
-<span class="ket">Pintu pertama selalu yang terdekat: ketua RT, WhatsApp, atau kios kelurahan. Warga tidak perlu tahu dinas mana yang berwenang.</span>
-</div>
+<div style="margin-top:40px">
+<TigaUkuran />
 </div>
 
 <!--
+[klik 1] Cepat: jam masuk & jam selesai dicatat sistem, dibandingkan dengan batas waktu tertulis.
+[klik 2] Transparan: pemohon melihat jejaknya sendiri, sedang di meja siapa.
+[klik 3] Berorientasi masyarakat: pintu terdekat, sistem yang meneruskan.
+Jam di gambar = contoh. Target angka per ukuran ditetapkan bersama setelah percontohan memberi angka awal.
 Ini cara kita nanti menilai berhasil atau tidak. Kalau sebuah fitur tidak membuat salah satu dari tiga angka ini membaik,
 fitur itu tidak diprioritaskan.
 -->
@@ -291,43 +283,6 @@ Tahap berikutnya: model bahasa hanya untuk MEMAHAMI pertanyaan; hitungannya teta
 -->
 
 ---
-layout: center
-class: malam
----
-
-<p class="label-kolom" style="margin-bottom:18px">arus kota</p>
-
-# Kota perlu tahu <span class="biru">arus orang</span>, bukan menguntit orang.
-
-<p class="redup" style="font-size:21px;max-width:880px;margin-top:26px">Berapa yang datang dan pergi, dari mana, kapan paling padat: cukup untuk merencanakan transportasi, keamanan, dan ekonomi.</p>
-
-<!--
-Ini menjawab ide "sensor orang keluar-masuk kota". Idenya bagus, tapi harus dibingkai dengan benar:
-pemkot tidak berwenang (dan tidak perlu) tahu NAMA siapa yang keluar kota. Yang dibutuhkan adalah angka arus.
--->
-
----
-bagian: Arus kota
-clicks: 4
----
-
-# Lima pintu kota, <span class="biru">dihitung tanpa mengenali wajah</span>
-
-<div style="margin-top:26px">
-<ArusKota />
-</div>
-
-<p class="sumber">BPS: Mobile Positioning Data untuk statistik wisatawan sejak 2016 (bps.go.id). Amsterdam: Crowd Monitoring System, register algoritma pemerintah Belanda (algoritmes.overheid.nl). UU No. 27/2022 tentang Pelindungan Data Pribadi.</p>
-
-<!--
-[klik 1] Lima pintu: bandara, pelabuhan Semayang, penyeberangan Kariangau, terminal, tol. Posisi di peta perkiraan.
-Hijau masuk, biru keluar. Arusnya ilustrasi.
-[klik 2] Tiga cara menghitung yang sudah dipakai di tempat lain: sensor di gerbang (Amsterdam), data ponsel agregat (BPS bersama operator), rekap manifes.
-[klik 3] Garis merah: nama tidak pernah menyeberang ke pemkot. Pemkot menerima angka.
-[klik 4] Satu-satunya jalur yang memuat nama: lapor tamu dan pindah-datang lewat RT, karena warga sendiri yang melapor.
--->
-
----
 bagian: Belajar dari kota lain
 ---
 
@@ -360,41 +315,20 @@ dan warga diberi tahu di mana sensornya; (3) di Indonesia sendiri sudah ada pres
 
 ---
 bagian: Tata kelola
+clicks: 5
 ---
 
 # Makin tinggi jabatan, <span class="biru">makin agregat datanya</span>
 
-<div style="margin-top:28px">
-<div class="baris" style="grid-template-columns:64px 260px 1fr" v-click>
-<span class="no">01</span>
-<span class="nama">Warga</span>
-<span class="ket">Data dirinya sendiri, plus siapa saja yang pernah membukanya.</span>
-</div>
-<div class="baris" style="grid-template-columns:64px 260px 1fr" v-click>
-<span class="no">02</span>
-<span class="nama">Ketua RT</span>
-<span class="ket">Warga di RT-nya. Bendahara tidak melihat KTP/KK (sudah berlaku di aplikasi sekarang).</span>
-</div>
-<div class="baris" style="grid-template-columns:64px 260px 1fr" v-click>
-<span class="no">03</span>
-<span class="nama">Lurah · Camat</span>
-<span class="ket">Angka per RT, dan kasus yang memang diteruskan kepadanya (aduan, surat).</span>
-</div>
-<div class="baris" style="grid-template-columns:64px 260px 1fr" v-click>
-<span class="no">04</span>
-<span class="nama">Dinas</span>
-<span class="ket">Sesuai urusannya saja, misalnya Dinas Sosial melihat desil, bukan riwayat iuran.</span>
-</div>
-<div class="baris" style="grid-template-columns:64px 260px 1fr" v-click>
-<span class="no">05</span>
-<span class="nama">Wali Kota</span>
-<span class="ket">Agregat lintas wilayah, tanpa data pribadi dan tanpa keuangan internal RT (sudah berlaku).</span>
-</div>
+<div style="margin-top:34px">
+<TanggaAkses />
 </div>
 
 <p class="sumber">Acuan: UU 27/2022 Pelindungan Data Pribadi · Perpres 95/2018 SPBE · Perpres 39/2019 Satu Data Indonesia · Perpres 82/2023 Percepatan Transformasi Digital dan Keterpaduan Layanan Digital Nasional.</p>
 
 <!--
+[klik 1–5] Naik satu anak tangga per klik. Gambar di atas tiap anak tangga = bentuk data yang dilihat:
+kartu diri lengkap → titik warga satu RT → batang angka per RT → satu kolom sesuai urusan → satu angka per wilayah.
 Prinsip: kebutuhan menentukan akses, bukan jabatan. Dua baris (ketua RT dan wali kota) sudah dijalankan di aplikasi sekarang,
 jadi ini bukan janji di atas kertas.
 -->
@@ -422,21 +356,25 @@ bagian: Risiko
 
 # Empat risiko terbesar, <span class="biru">dan jawabannya</span>
 
-<div style="margin-top:30px">
-<div class="baris" style="grid-template-columns:1fr 1fr" v-click>
+<div style="margin-top:40px">
+<div class="baris risiko" v-click>
 <span class="nama">Ketua RT tidak semuanya akrab dengan aplikasi</span>
+<span class="panah" aria-hidden="true"></span>
 <span class="ket">Kanal WhatsApp, pendamping per kelurahan, dan tugas inti cukup tiga ketukan.</span>
 </div>
-<div class="baris" style="grid-template-columns:1fr 1fr" v-click>
+<div class="baris risiko" v-click>
 <span class="nama">Data cepat basi</span>
+<span class="panah" aria-hidden="true"></span>
 <span class="ket">Data dipakai setiap bulan (iuran, surat, posyandu). Data yang dipakai akan dirawat.</span>
 </div>
-<div class="baris" style="grid-template-columns:1fr 1fr" v-click>
+<div class="baris risiko" v-click>
 <span class="nama">Kebocoran data pribadi</span>
+<span class="panah" aria-hidden="true"></span>
 <span class="ket">Akses bertingkat, log pembacaan yang bisa dilihat warga, enkripsi, uji keamanan berkala.</span>
 </div>
-<div class="baris" style="grid-template-columns:1fr 1fr" v-click>
+<div class="baris risiko" v-click>
 <span class="nama">Bergantung pada satu orang atau vendor</span>
+<span class="panah" aria-hidden="true"></span>
 <span class="ket">Kode dan data milik pemda, dokumentasi terbuka, standar interoperabilitas SPBE.</span>
 </div>
 </div>
@@ -447,35 +385,24 @@ Sebut risiko sebelum audiens menyebutnya. Risiko paling besar biasanya bukan tek
 
 ---
 bagian: Langkah berikutnya
+clicks: 4
 ---
 
 # Untuk mulai, <span class="biru">yang dibutuhkan tiga hal</span>
 
-<div style="margin-top:36px">
-<div class="baris" v-click>
-<span class="no">01</span>
-<span class="nama">Keputusan percontohan</span>
-<span class="ket">Satu kelurahan, dengan SK atau surat dukungan dari pemkot.</span>
-</div>
-<div class="baris" v-click>
-<span class="no">02</span>
-<span class="nama">Akses data rujukan</span>
-<span class="ket">Batas wilayah, data kependudukan agregat (DKB), dan daftar penerima program, lewat jalur resmi.</span>
-</div>
-<div class="baris" v-click>
-<span class="no">03</span>
-<span class="nama">Tim kecil yang tetap</span>
-<span class="ket">Perwakilan Diskominfo, kelurahan, dan pengembang, ditambah server di lingkungan pemda.</span>
-</div>
+<div style="margin-top:64px">
+<LangkahMulai />
 </div>
 
 <!--
-Sesuaikan dengan audiens. Jika audiensnya pemkot: minta keputusan percontohan. Jika kampus/mitra: tawarkan kolaborasi riset.
+[klik 1–3] Tiga gerbang. [klik 4] Tujuannya: fase 1, percontohan satu kelurahan penuh (Sepinggan Baru).
+Untuk Bappeda: yang diminta adalah keputusan & dukungan percontohan. Slide anggaran menyusul (diisi pengembang).
 -->
 
 ---
 layout: center
 class: malam
+header: false
 ---
 
 <div style="text-align:center">
@@ -489,4 +416,71 @@ class: malam
 
 <!--
 Tutup dengan pertanyaan balik: "RT mana yang mau jadi percontohan berikutnya?"
+-->
+
+---
+layout: center
+class: malam
+---
+
+<p class="label-kolom" style="margin-bottom:18px">lampiran</p>
+
+# Bahan pendukung <span class="biru">untuk tanya jawab</span>
+
+<p class="redup" style="font-size:21px;max-width:860px;margin-top:26px">Arus keluar-masuk kota (visi jangka panjang) dan daftar lengkap 51 fitur.</p>
+
+<!--
+Bagian ini tidak dipresentasikan berurutan. Buka bila ditanya: "bagaimana dengan arus orang keluar-masuk kota?"
+atau "fitur apa saja persisnya?".
+-->
+
+---
+layout: center
+class: malam
+---
+
+<p class="label-kolom" style="margin-bottom:18px">arus kota</p>
+
+# Kota perlu tahu <span class="biru">arus orang</span>, bukan mengawasi orang per orang.
+
+<p class="redup" style="font-size:21px;max-width:880px;margin-top:26px">Berapa yang datang dan pergi, dari mana, kapan paling padat: cukup untuk merencanakan transportasi, keamanan, dan ekonomi.</p>
+
+<!--
+Ini menjawab ide "sensor orang keluar-masuk kota". Idenya bagus, tapi harus dibingkai dengan benar:
+pemkot tidak berwenang (dan tidak perlu) tahu NAMA siapa yang keluar kota. Yang dibutuhkan adalah angka arus.
+-->
+
+---
+bagian: Lampiran · Arus kota
+clicks: 4
+---
+
+# Lima pintu kota, <span class="biru">dihitung tanpa mengenali wajah</span>
+
+<div style="margin-top:26px">
+<ArusKota />
+</div>
+
+<p class="sumber">BPS: Mobile Positioning Data untuk statistik wisatawan sejak 2016 (bps.go.id). Amsterdam: Crowd Monitoring System, register algoritma pemerintah Belanda (algoritmes.overheid.nl). UU No. 27/2022 tentang Pelindungan Data Pribadi.</p>
+
+<!--
+[klik 1] Lima pintu: bandara, pelabuhan Semayang, penyeberangan Kariangau, terminal, tol. Posisi di peta perkiraan.
+Hijau masuk, biru keluar. Arusnya ilustrasi.
+[klik 2] Tiga cara menghitung yang sudah dipakai di tempat lain: sensor di gerbang (Amsterdam), data ponsel agregat (BPS bersama operator), rekap manifes.
+[klik 3] Garis merah: nama tidak pernah menyeberang ke pemkot. Pemkot menerima angka.
+[klik 4] Satu-satunya jalur yang memuat nama: lapor tamu dan pindah-datang lewat RT, karena warga sendiri yang melapor.
+-->
+
+---
+bagian: Lampiran · Fitur
+---
+
+# Daftar lengkap <span class="biru">51 fitur</span>
+
+<div style="margin-top:12px">
+<RasiFitur daftar />
+</div>
+
+<!--
+Sumber: data/fitur.js. Hijau = sudah jalan, kuning = ada dengan data contoh, biru = usulan.
 -->

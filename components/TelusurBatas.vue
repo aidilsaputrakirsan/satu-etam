@@ -52,7 +52,7 @@ const aktif = computed(() => Math.min(k.value, 3))
         <line v-for="i in 9" :key="'v' + i" :x1="i * 80" :x2="i * 80" y1="0" y2="410" />
         <line v-for="i in 5" :key="'h' + i" x1="0" x2="720" :y1="i * 80" :y2="i * 80" />
       </g>
-      <path :d="tetangga" :class="['muncul', { ya: k >= 2 }]" stroke="#7b8190" stroke-dasharray="5 5" stroke-width="1.6" />
+      <path :d="tetangga" :class="['muncul', { ya: k >= 2 }]" stroke="#646a78" stroke-dasharray="5 5" stroke-width="1.6" />
       <text :x="posTetangga[0]" :y="posTetangga[1]" :class="['muncul', 'mono', 'samar', { ya: k >= 2 }]">RT tetangga</text>
       <path :d="d" :fill="k >= 3 ? 'rgba(11,122,110,.12)' : 'transparent'" stroke="#0b7a6e" stroke-width="3" pathLength="1"
             class="garis" :style="{ strokeDasharray: 1, strokeDashoffset: k >= 1 ? 0 : 1 }" />
@@ -89,7 +89,7 @@ const aktif = computed(() => Math.min(k.value, 3))
 .muncul { opacity: 0; transition: opacity .5s ease; }
 .muncul.ya { opacity: 1; }
 .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
-.aksen { fill: #0b7a6e; font-weight: 700; } .samar { fill: #7b8190; }
+.aksen { fill: #0b7a6e; font-weight: 700; } .samar { fill: #646a78; }
 .besar { font-weight: 800; font-size: 44px; fill: #0b7a6e; letter-spacing: -0.03em; }
 .langkah > div { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 14px 0; border-top: 1px solid #e1e4ea; transition: opacity .4s; }
 .langkah > div.redup { opacity: .45; }

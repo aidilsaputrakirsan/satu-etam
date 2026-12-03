@@ -25,7 +25,8 @@ const aktif = computed(() => Math.min(k.value, 4))
         <circle cx="220" cy="210" :r="f.r" :fill="f.no === 0 ? '#0b7a6e' : aktif >= f.no ? 'rgba(11,122,110,.06)' : 'transparent'"
                 :stroke="aktif >= f.no ? (aktif === f.no ? '#1f62d6' : '#0b7a6e') : '#e1e4ea'" :stroke-width="aktif === f.no ? 2.5 : 1.5"
                 :stroke-dasharray="aktif >= f.no ? '' : '4 6'" class="cincin" />
-        <text v-if="f.no > 0" x="220" :y="210 - f.r + 18" text-anchor="middle" class="cakup" :class="{ ya: aktif >= f.no }">{{ f.cakup }}</text>
+        <rect v-if="f.no > 0" :x="220 - (f.cakup.length * 8 + 16) / 2" :y="210 - f.r - 10" :width="f.cakup.length * 8 + 16" height="20" rx="5" fill="#f6f7f9" />
+        <text v-if="f.no > 0" x="220" :y="210 - f.r + 5" text-anchor="middle" class="cakup" :class="{ ya: aktif >= f.no }">{{ f.cakup }}</text>
       </g>
       <text x="220" y="215" text-anchor="middle" class="inti">5 RT</text>
     </svg>
@@ -44,14 +45,14 @@ const aktif = computed(() => Math.min(k.value, 4))
 <style scoped>
 .jalan { display: grid; grid-template-columns: 440px 1fr; gap: 40px; align-items: center; font-family: 'Plus Jakarta Sans', sans-serif; }
 .cincin { transition: stroke .4s, fill .4s, stroke-width .3s; }
-.cakup { font: 12px 'JetBrains Mono', monospace; fill: #cbd0d9; transition: fill .4s; }
+.cakup { font: 13px 'JetBrains Mono', monospace; fill: #cbd0d9; transition: fill .4s; }
 .cakup.ya { fill: #0b7a6e; }
 .inti { font-size: 12px; font-weight: 800; fill: #fff; }
 .daftar > div { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 10px 0 10px 10px; border-top: 1px solid #e1e4ea; transition: opacity .4s, background .4s; }
 .daftar > div.mati { opacity: .22; }
 .daftar > div.fokus { background: linear-gradient(90deg, rgba(31,98,214,.07), transparent 80%); }
 .daftar p { margin: 0; }
-.no { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #0b7a6e; padding-top: 4px; }
+.no { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #0b7a6e; padding-top: 4px; }
 .judul { font-weight: 800; font-size: 20px; letter-spacing: -0.015em; }
 .isi { font-size: 15px; color: #4a5160; line-height: 1.4; margin-top: 2px !important; }
 </style>

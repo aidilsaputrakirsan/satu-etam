@@ -93,11 +93,11 @@ const ubinDetail = computed(() => (satelit.value ? ubinUntuk(target.value, W, 11
 const ubin = computed(() => (satelit.value ? [...ubinDasar, ...ubinDetail.value] : []))
 
 // Citra atap untuk kartu rumah: ubin zoom 18 di sekitar atap (diperbesar)
-const KARTU_W = 290, KARTU_H = 150
+const KARTU_W = 290, KARTU_H = 130
 const vbKartu = computed(() => {
   const r = rumahTerpilih.value
   if (!r?.titik) return null
-  const L = 9
+  const L = 18 // ±86 m: ubin zoom 18 cukup tajam (diperbesar ±2×, bukan 4×) dan atap tetangga ikut terlihat
   return { x: r.x - L, y: r.y - (L * KARTU_H) / KARTU_W, w: L * 2, h: (L * 2 * KARTU_H) / KARTU_W }
 })
 const ubinKartu = computed(() => (vbKartu.value ? ubinUntuk(vbKartu.value, KARTU_W * 4, 18, 18) : []))
@@ -196,7 +196,7 @@ onMounted(() => { vb.value = target.value })
             <path v-for="d in RT.bangunan_h.concat(RT.bangunan_g_sisa)" :key="d" :d="d" :fill="satelit ? 'transparent' : '#b9c0cb'"
                   :stroke="satelit ? '#fff' : 'none'" stroke-width="0.8" vector-effect="non-scaling-stroke" style="pointer-events:none" />
             <path v-for="r in blokG.filter((r) => r.titik)" :key="r.no" :d="r.d"
-                  :fill="r.no === rumah ? '#1f62d6' : satelit ? 'rgba(255,255,255,.08)' : '#10131a'"
+                  :fill="r.no === rumah ? '#1f62d6' : satelit ? 'rgba(255,255,255,.08)' : '#3b4556'"
                   :stroke="r.no === rumah ? '#1f62d6' : satelit ? '#ffd166' : 'rgba(255,255,255,.9)'" :stroke-width="r.no === rumah ? 2.5 : 0.8"
                   vector-effect="non-scaling-stroke" class="rumah" @click="pilihRumah(r.no)" />
           </g>
@@ -310,7 +310,7 @@ onMounted(() => { vb.value = target.value })
   background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
 }
 .filter select:disabled { cursor: default; }
-.panah { color: #7b8190; font-size: 22px; padding-bottom: 4px; }
+.panah { color: #646a78; font-size: 22px; padding-bottom: 4px; }
 .tombol { margin-left: auto; font: 500 13px 'JetBrains Mono', monospace; color: #4a5160; border: 1px solid #cbd0d9; background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
 .tombol.nyala { color: #fff; background: #10131a; border-color: #10131a; }
 
@@ -337,20 +337,20 @@ onMounted(() => { vb.value = target.value })
 .besar span { font-size: 24px; letter-spacing: 0; }
 .ket { font-size: 14.5px; line-height: 1.45; color: #4a5160; margin-top: 8px !important; }
 .ket.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1f62d6; }
-.catatan { font-size: 11.5px; color: #7b8190; line-height: 1.4; margin-top: 8px !important; border-top: 1px solid #e1e4ea; padding-top: 6px; }
-.foto { height: 150px; border-radius: 8px; overflow: hidden; background: #2a3240; margin-bottom: 10px; animation: muncul .6s .6s both cubic-bezier(.2,.7,.2,1); }
+.catatan { font-size: 12px; color: #646a78; line-height: 1.4; margin-top: 8px !important; border-top: 1px solid #e1e4ea; padding-top: 6px; }
+.foto { height: 130px; border-radius: 8px; overflow: hidden; background: #2a3240; margin-bottom: 10px; animation: muncul .6s .6s both cubic-bezier(.2,.7,.2,1); }
 .foto svg { display: block; }
 .kosong-foto { height: 100%; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #eef1f5 0 10px, #e4e8ee 10px 20px); }
 .kosong-foto span { font: 13px 'JetBrains Mono', monospace; color: #4a5160; background: #fff; padding: 4px 10px; border-radius: 4px; }
 @keyframes muncul { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
 .koor { font-size: 12px; color: #4a5160; margin-top: 10px; border-top: 1px solid #e1e4ea; padding-top: 8px; line-height: 1.7; }
 .koor b { color: #0b7a6e; display: inline-block; width: 16px; }
-.samar { color: #7b8190; }
+.samar { color: #646a78; }
 .angka2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; border-top: 1px solid #e1e4ea; padding-top: 10px; }
 .angka2 .n { font-weight: 800; font-size: 30px; letter-spacing: -0.03em; line-height: 1; }
 .angka2 .k { font-size: 12.5px; color: #4a5160; margin-top: 4px !important; line-height: 1.3; }
 .aksen { color: #0b7a6e; }
-.atribusi { position: absolute; left: 12px; top: 10px; margin: 0; font-size: 11px; color: #7b8190; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 4px; }
+.atribusi { position: absolute; left: 12px; bottom: 10px; margin: 0; font-size: 11px; color: #646a78; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 4px; }
 .ganti-enter-active, .ganti-leave-active { transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
 .ganti-enter-from { opacity: 0; transform: translateY(10px); }
 .ganti-leave-to { opacity: 0; transform: translateY(-6px); }

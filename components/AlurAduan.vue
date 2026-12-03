@@ -32,8 +32,8 @@ const majuPj = computed(() => (aktif.value <= 1 ? 0 : aktif.value > 6 ? pj : X[a
         <circle :cx="X[i]" :cy="Y" :r="aktif === i + 1 ? R + 4 : R" :fill="aktif > i + 1 ? '#0b7a6e' : '#fff'"
                 :stroke="aktif > i ? '#0b7a6e' : '#cbd0d9'" :stroke-width="aktif === i + 1 ? 3 : 2" class="titik" />
         <path v-if="aktif > i + 1" :d="`M${X[i] - 8} ${Y + 1} L${X[i] - 2} ${Y + 7} L${X[i] + 9} ${Y - 6}`" stroke="#fff" stroke-width="3.2" />
-        <text v-else :x="X[i]" :y="Y + 5" text-anchor="middle" :fill="aktif === i + 1 ? '#0b7a6e' : '#7b8190'" class="no">{{ g.no }}</text>
-        <text :x="X[i]" :y="Y - 34" text-anchor="middle" :fill="aktif >= i + 1 ? '#10131a' : '#7b8190'" class="nama">{{ g.nama }}</text>
+        <text v-else :x="X[i]" :y="Y + 5" text-anchor="middle" :fill="aktif === i + 1 ? '#0b7a6e' : '#646a78'" class="no">{{ g.no }}</text>
+        <text :x="X[i]" :y="Y - 34" text-anchor="middle" :fill="aktif >= i + 1 ? '#10131a' : '#646a78'" class="nama">{{ g.nama }}</text>
         <text v-if="g.jam" :x="(X[i] + X[i + 1]) / 2" :y="Y + 26" text-anchor="middle" class="jam" :class="{ ya: aktif > i + 1 }">{{ g.jam }}</text>
       </g>
     </svg>

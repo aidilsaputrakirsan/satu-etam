@@ -80,5 +80,5 @@ const hasil = [
 .rel i { position: absolute; left: 0; top: 0; height: 10px; border-radius: 3px; transition: width .8s cubic-bezier(.2,.7,.2,1); }
 .rel .sebelum { background: #cbd0d9; }
 .rel .sesudah { top: 12px; background: #c0392b; }
-.sumber-kecil { font-size: 12px !important; color: #7b8190; margin-top: 10px !important; }
+.sumber-kecil { font-size: 12px !important; color: #646a78; margin-top: 10px !important; }
 </style>

@@ -50,10 +50,20 @@ const langkah = [
 ]
 const RUTE = [[0, 1], [1, 1], [2, 0], [2, 3], [3, 0], [3, 2], [3, 3], [0, 1]]
 const panjangRute = [0, 1, 2, 4, 7, 8] // jumlah simpul rute yang sudah dilalui per langkah (k)
+// Antar-lapis: lengkung bersudut tegak (tidak menyilang label secara diagonal). Satu lapis: garis lurus.
+// Jalan pulang (identitas → WhatsApp) memutar di tepi kanan lalu lewat atas, supaya tidak memotong seluruh diagram.
+const ruas = (a, b) => (a.y === b.y ? ` L${b.x} ${b.y}` : ` C${a.x} ${(a.y + b.y) / 2} ${b.x} ${(a.y + b.y) / 2} ${b.x} ${b.y}`)
+function pulang(a, b) {
+  const xk = W - 8, ya = 2, r = 10
+  return ` L${xk - r} ${a.y} Q${xk} ${a.y} ${xk} ${a.y - r} L${xk} ${ya + r} Q${xk} ${ya} ${xk - r} ${ya} L${b.x + r} ${ya} Q${b.x} ${ya} ${b.x} ${ya + r} L${b.x} ${b.y - 19}`
+}
 const ruteD = computed(() => {
   const n = panjangRute[k.value]
   const pts = RUTE.slice(0, n).map(([l, s]) => titik(l, s))
-  return pts.length > 1 ? 'M' + pts.map((p) => `${p.x} ${p.y}`).join(' L') : ''
+  if (pts.length < 2) return ''
+  let d = `M${pts[0].x} ${pts[0].y}`
+  for (let i = 1; i < pts.length; i++) d += i === 7 ? pulang(pts[i - 1], pts[i]) : ruas(pts[i - 1], pts[i])
+  return d
 })
 const paket = computed(() => (k.value === 0 ? titik(0, 1) : titik(...RUTE[panjangRute[k.value] - 1])))
 const sorotan = computed(() => new Set((langkah[k.value - 1]?.sorot || []).map(([l, s]) => `${l}-${s}`)))
@@ -62,7 +72,7 @@ const dilalui = computed(() => new Set(RUTE.slice(0, panjangRute[k.value]).map((
 
 <template>
   <div :style="{ width: W + 'px' }" class="perjalanan">
-    <svg :width="W" :height="ATAS + TINGGI * 4" :viewBox="`0 0 ${W} ${ATAS + TINGGI * 4}`" fill="none" aria-hidden="true">
+    <svg :width="W" :height="ATAS + TINGGI * 4" :viewBox="`0 0 ${W} ${ATAS + TINGGI * 4}`" fill="none" aria-hidden="true" style="overflow: visible">
       <g v-for="(l, i) in lapis" :key="l.no">
         <rect x="0" :y="ATAS + i * TINGGI" :width="W" :height="TINGGI" :fill="k > 0 && langkah[k - 1].lapis === i && !cetak ? 'rgba(11,122,110,.07)' : 'transparent'" class="pita" />
         <line x1="0" :x2="W" :y1="ATAS + (i + 1) * TINGGI" :y2="ATAS + (i + 1) * TINGGI" stroke="#e1e4ea" />
@@ -116,8 +126,8 @@ const dilalui = computed(() => new Set(RUTE.slice(0, panjangRute[k.value]).map((
 .no { font: 700 14px 'JetBrains Mono', monospace; fill: #0b7a6e; }
 .nama-lapis { font: 14px 'JetBrains Mono', monospace; fill: #4a5160; }
 .simpul .bulat { fill: #fff; stroke: #cbd0d9; stroke-width: 1.5; transition: stroke .3s, fill .3s, r .3s; }
-.simpul .ikon { stroke: #7b8190; stroke-width: 1.6; fill: none; transition: stroke .3s; }
-.simpul .label { font-size: 12.5px; fill: #7b8190; transition: fill .3s; }
+.simpul .ikon { stroke: #646a78; stroke-width: 1.6; fill: none; transition: stroke .3s; }
+.simpul .label { font-size: 13px; fill: #646a78; transition: fill .3s; paint-order: stroke; stroke: #f6f7f9; stroke-width: 5px; stroke-linejoin: round; }
 .simpul.lalu .bulat { stroke: #1f62d6; }
 .simpul.lalu .ikon { stroke: #1f62d6; }
 .simpul.sorot .bulat { fill: #1f62d6; stroke: #1f62d6; r: 22; }
