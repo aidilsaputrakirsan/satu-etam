@@ -5,13 +5,15 @@ Balikpapan, diproses di repo sepingganbaru-rt) -> path SVG terproyeksi Web Merca
 Satuan = piksel dunia pada zoom 16 (1 satuan ~ 2,39 m di Balikpapan), sehingga ubin satelit
 (XYZ) bisa ditaruh lurus tanpa distorsi.
 
-RT contoh + titik rumah DIBANGKITKAN (benih tetap) di dalam Kel. Sepinggan Baru. Ini ilustrasi,
-BUKAN batas RT atau rumah sebenarnya.
+RT 44 Sepinggan Baru (Sepinggan Pratama Blok G & H): batas & pemisah blok dari data/sumber/rt44-batas.json
+(ditelusuri dari tangkapan Google Maps yang ditandai pengurus), bangunan & jalan dari data/sumber/osm-rt44.json
+(OpenStreetMap, ODbL), nomor rumah dari data/sumber/rt44-nomor.json (hanya nomor). Pencocokan nomor → bangunan
+masih PERKIRAAN sampai ada rumah patokan dari lapangan.
 
 Jalankan: python3 -I scripts/siapkan-peta.py ~/Projects/sepingganbaru-rt/public/geo
 Hasil:    data/wilayah.json
 """
-import json, math, random, sys, os
+import json, math, sys, os
 
 Z = 16
 S = 256 * 2 ** Z
@@ -117,105 +119,87 @@ def main(folder):
     K = olah(kec, 2.0)
     L = olah(kel, 1.2)
 
-    # ---- RT contoh di Sepinggan Baru ----
-    spb = next(k for k in L if k['code'] == '6471051008')
-    ring = max(spb['rings'], key=luas)
-    rnd = random.Random(44)
-    # cari titik dalam poligon dekat pusat
-    cx, cy = spb['cx'], spb['cy']
-    while not di_dalam(cx, cy, ring):
-        cx += rnd.uniform(-20, 20); cy += rnd.uniform(-20, 20)
-    m_per = 156543.03392 * math.cos(math.radians(balik(cx, cy)[1])) / 2 ** Z
-    sudut = math.radians(-14)
-
-    def putar(u, v):  # koordinat lokal (satuan) -> dunia
-        return (cx + u * math.cos(sudut) - v * math.sin(sudut),
-                cy + u * math.sin(sudut) + v * math.cos(sudut))
-
-    # batas RT: segi tak beraturan ~ 260 x 190 m
-    lokal = [(-58, -44), (-8, -50), (40, -46), (60, -18), (55, 22), (30, 44), (-20, 42), (-52, 30), (-62, -6)]
-    batas = [putar(u, v) for u, v in lokal]
+    # ---- RT 44 Sepinggan Baru (Sepinggan Pratama Blok G & H) ----
+    sb = json.load(open('data/sumber/rt44-batas.json'))
+    osm = json.load(open('data/sumber/osm-rt44.json'))
+    nomor = json.load(open('data/sumber/rt44-nomor.json'))['nomor']
+    batas = [proyeksi(*p) for p in sb['batas']]
     batas.append(batas[0])
+    pemisah = [proyeksi(*p) for p in sb['pemisah_gh']]
+    cx, cy = pusat(batas)
+    m_per = 156543.03392 * math.cos(math.radians(balik(cx, cy)[1])) / 2 ** Z
+    jalur = lambda pts: 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts)
 
-    # RT tetangga (garis saja) — berbagi sisi dengan RT contoh
-    tetangga = []
-    geser = [((-8, -50), (40, -46), (44, -100), (-6, -104)),
-             ((60, -18), (55, 22), (112, 26), (116, -16)),
-             ((-20, 42), (30, 44), (34, 96), (-24, 94)),
-             ((-52, 30), (-62, -6), (-118, -10), (-110, 34))]
-    for nomor, g in zip(['43', '45', '46', '47'], geser):
-        pts = [putar(u, v) for u, v in g]
-        pts.append(pts[0])
-        tetangga.append({'nomor': nomor, 'd': 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'Z',
-                         'cx': round(sum(p[0] for p in pts[:-1]) / 4, 1), 'cy': round(sum(p[1] for p in pts[:-1]) / 4, 1)})
+    def sisi_h(x, y):
+        """True bila titik di timur garis pemisah (Blok H)."""
+        for i in range(len(pemisah) - 1):
+            (x1, y1), (x2, y2) = pemisah[i], pemisah[i + 1]
+            if min(y1, y2) <= y <= max(y1, y2) and y1 != y2:
+                return x > x1 + (x2 - x1) * (y - y1) / (y2 - y1)
+        return x > pemisah[0][0]
 
-    # gang (jalan lingkungan) & rumah
-    gang_v = [-34, -12, 10, 32]
-    gang = []
-    for i, v in enumerate(gang_v):
-        a, b = putar(-70, v), putar(70, v)
-        gang.append({'nama': ['Gg. Mawar', 'Gg. Melati', 'Gg. Kenanga', 'Gg. Anggrek'][i],
-                     'd': f'M{a[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {b[1]:.1f}'})
-    a, b = putar(-2, -60), putar(-2, 60)
-    gang.append({'nama': 'Jl. Utama', 'd': f'M{a[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {b[1]:.1f}', 'utama': True})
+    # Bangunan OSM: di dalam RT (dibagi G/H) dan di sekitarnya (konteks)
+    dalam_g, dalam_h, sekitar = [], [], []
+    for bg in osm['bangunan']:
+        pts = [proyeksi(*q) for q in bg['pts']]
+        bx = sum(q[0] for q in pts[:-1]) / (len(pts) - 1)
+        by = sum(q[1] for q in pts[:-1]) / (len(pts) - 1)
+        item = {'x': bx, 'y': by, 'd': jalur(pts) + 'Z', 'pts': pts}
+        if di_dalam(bx, by, batas):
+            (dalam_h if sisi_h(bx, by) else dalam_g).append(item)
+        else:
+            sekitar.append(item['d'])
 
-    lokal_ring = [(u, v) for u, v in lokal] + [lokal[0]]
+    # Urutan nomor = PERKIRAAN: bangunan Blok G diurutkan per baris (utara→selatan, barat→timur, mengikuti
+    # kemiringan jalan ±14°), lalu diisi berurutan dengan nomor dari data RT. Disesuaikan setelah ada rumah patokan.
+    a = math.radians(-14)
+    for it in dalam_g:
+        it['u'] = it['x'] * math.cos(a) + it['y'] * math.sin(a)
+        it['v'] = -it['x'] * math.sin(a) + it['y'] * math.cos(a)
+    dalam_g.sort(key=lambda it: it['v'])
+    baris, kini = [], [dalam_g[0]]
+    for it in dalam_g[1:]:
+        if it['v'] - kini[-1]['v'] > 6 / m_per:
+            baris.append(kini); kini = [it]
+        else:
+            kini.append(it)
+    baris.append(kini)
+    urut_g = [it for b in baris for it in sorted(b, key=lambda it: it['u'])]
+
+    no_g = [n for n in nomor if n.startswith('G')]
+    no_h = [n for n in nomor if n.startswith('H')]
+    hx = [q for q in batas[:-1] if sisi_h(*q)]
+    pusat_h = (sum(q[0] for q in hx) / len(hx), sum(q[1] for q in hx) / len(hx))
+    gx = [q for q in batas[:-1] if not sisi_h(*q)]
+    pusat_g = (sum(q[0] for q in gx) / len(gx), sum(q[1] for q in gx) / len(gx))
+
     rumah = []
-    blok = 'ABCD'
-    kategori_foto = {
-        'gubuk': ['gubuk-bambu-1.jpg', 'gubuk-bambu-2.jpg'],
-        'kayu': ['kayu-1.jpg', 'kayu-2.jpg', 'kayu-3.jpg'],
-        'sederhana': ['sederhana-1.jpg', 'sederhana-2.jpg', 'sederhana-3.jpg'],
-        'menengah': ['menengah-1.jpg', 'menengah-2.jpg', 'menengah-3.jpg', 'menengah-4.jpg'],
-        'mampu': ['mampu-1.jpg', 'mampu-2.jpg', 'mampu-3.jpg'],
-        'kosong': ['kosong-1.jpg'],
-    }
-    for bi, v in enumerate(gang_v):
-        nomor = 0
-        for sisi in (-1, 1):
-            for u in range(-60, 61, 5):
-                if abs(u + 2) < 5:  # jalan utama
-                    continue
-                vv = v + sisi * 4.2
-                if not di_dalam(u, vv, lokal_ring) or not di_dalam(u + 2, vv + sisi * 3, lokal_ring):
-                    continue
-                if rnd.random() < 0.1:  # kavling kosong / kebun
-                    continue
-                nomor += 1
-                x, y = putar(u, vv)
-                kosong = rnd.random() < 0.07
-                desil = min(10, max(1, int(rnd.triangular(1, 10, 6))))
-                if kosong:
-                    kat = 'kosong'
-                elif desil <= 2 and rnd.random() < 0.35:
-                    kat = rnd.choice(['gubuk', 'kayu'])
-                elif desil <= 4:
-                    kat = 'sederhana'
-                elif desil >= 8:
-                    kat = 'mampu'
-                else:
-                    kat = 'menengah'
-                lon, lat = balik(x, y)
-                rumah.append({
-                    'no': f'{blok[bi]}/{nomor}', 'x': round(x, 2), 'y': round(y, 2),
-                    'lat': round(lat, 5), 'lon': round(lon, 5),
-                    'gang': gang[bi]['nama'],
-                    'kosong': kosong, 'desil': None if kosong else desil,
-                    'jiwa': 0 if kosong else rnd.choice([1, 2, 3, 3, 4, 4, 5, 6]),
-                    'balita': (not kosong) and rnd.random() < 0.16,
-                    'lansia': (not kosong) and rnd.random() < 0.2,
-                    'bansos': (not kosong) and ((desil <= 4 and rnd.random() < 0.7) or (desil > 6 and rnd.random() < 0.06)),
-                    'foto': rnd.choice(kategori_foto[kat]), 'kategori': kat,
-                    'w': round(3.4 + rnd.random() * 0.8, 2), 'h': round(2.8 + rnd.random() * 0.8, 2),
-                })
+    for i, n in enumerate(no_g):
+        it = urut_g[i] if i < len(urut_g) else None
+        r = {'no': n, 'blok': 'G', 'titik': bool(it)}
+        if it:
+            lon, lat = balik(it['x'], it['y'])
+            xs_, ys_ = [q[0] for q in it['pts']], [q[1] for q in it['pts']]
+            r.update({'x': round(it['x'], 2), 'y': round(it['y'], 2), 'lat': round(lat, 6), 'lon': round(lon, 6), 'd': it['d'],
+                      'bbox': [round(min(xs_), 2), round(min(ys_), 2), round(max(xs_), 2), round(max(ys_), 2)]})
+        else:
+            r.update({'x': round(pusat_g[0], 2), 'y': round(pusat_g[1], 2)})
+        rumah.append(r)
+    for n in no_h:
+        rumah.append({'no': n, 'blok': 'H', 'titik': False, 'x': round(pusat_h[0], 2), 'y': round(pusat_h[1], 2)})
+    # bangunan di sisi H yang terekam OSM (belum dicocokkan ke nomor)
+    bangunan_h = [it['d'] for it in dalam_h]
+    bangunan_g_sisa = [it['d'] for it in urut_g[len(no_g):]]
 
-    # luas & keliling batas RT dalam meter
+    # Jalan OSM di sekitar RT
+    jalan = [{'d': jalur([proyeksi(*q) for q in j['pts']]), 'utama': j['jenis'] in ('tertiary', 'secondary', 'trunk', 'primary'), 'nama': j['nama']} for j in osm['jalan']]
+
     luas_m2 = luas(batas) * m_per ** 2
     keliling = sum(math.hypot(batas[i + 1][0] - batas[i][0], batas[i + 1][1] - batas[i][1]) for i in range(len(batas) - 1)) * m_per
     titik_batas = []
     for x, y in batas[:-1]:
         lon, lat = balik(x, y)
-        titik_batas.append({'x': round(x, 1), 'y': round(y, 1), 'lat': round(lat, 5), 'lon': round(lon, 5)})
+        titik_batas.append({'x': round(x, 2), 'y': round(y, 2), 'lat': round(lat, 6), 'lon': round(lon, 6)})
 
     for k in K + L:
         del k['rings']
@@ -226,23 +210,26 @@ def main(folder):
             'sumber': 'Batas kecamatan & kelurahan: Portal Satu Data Balikpapan (Sekretariat Daerah), diproses 2026-10-22',
             'proyeksi': f'Web Mercator, piksel dunia zoom {Z}', 'zoom': Z, 'asal': [X0, Y0],
             'meter_per_satuan': round(m_per, 4),
-            'catatan': 'RT contoh, RT tetangga, gang, dan rumah DIBANGKITKAN — ilustrasi, bukan data sebenarnya.',
+            'catatan': 'RT 44: batas & pemisah blok dari ' + sb['sumber'] + ' Bangunan & jalan: ' + osm['sumber'] + '. Urutan nomor rumah ke bangunan = perkiraan.',
         },
         'kota': {'nama': 'Kota Balikpapan', 'code': '6471', 'bbox': [round(min(xs), 1), round(min(ys), 1), round(max(xs), 1), round(max(ys), 1)]},
         'kecamatan': K,
         'kelurahan': L,
         'rt': {
-            'kelurahan': '6471051008', 'nomor': 'contoh', 'kode': 'SPB-CTH',
-            'd': 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in batas) + 'Z',
+            'kelurahan': '6471051008', 'nomor': '44', 'kode': 'SPB44', 'lokasi': 'Sepinggan Pratama Blok G & H',
+            'd': jalur(batas) + 'Z', 'pemisah': jalur(pemisah),
             'titik': titik_batas, 'cx': round(cx, 1), 'cy': round(cy, 1),
+            'pusat_g': [round(pusat_g[0], 2), round(pusat_g[1], 2)], 'pusat_h': [round(pusat_h[0], 2), round(pusat_h[1], 2)],
             'luas_m2': round(luas_m2), 'keliling_m': round(keliling),
-            'tetangga': tetangga, 'gang': gang, 'rumah': rumah,
+            'jumlah_g': len(no_g), 'jumlah_h': len(no_h), 'bertitik': sum(1 for r in rumah if r['titik']),
+            'jalan': jalan, 'sekitar': sekitar, 'bangunan_h': bangunan_h, 'bangunan_g_sisa': bangunan_g_sisa,
+            'rumah': rumah,
         },
     }
     os.makedirs('data', exist_ok=True)
     with open('data/wilayah.json', 'w') as f:
         json.dump(out, f, separators=(',', ':'), ensure_ascii=False)
-    print('kecamatan', len(K), 'kelurahan', len(L), 'rumah', len(rumah),
+    print('kecamatan', len(K), 'kelurahan', len(L), 'rumah', len(rumah), 'bertitik', out['rt']['bertitik'], 'bangunan H', len(bangunan_h),
           'luas', round(luas_m2), 'keliling', round(keliling), 'byte', os.path.getsize('data/wilayah.json'))
 
 

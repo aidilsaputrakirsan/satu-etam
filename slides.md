@@ -1,7 +1,7 @@
 ---
 theme: default
 title: Satu Etam — dari satu RT ke satu kota
-info: Konsep pemerintahan digital berbasis RT untuk Kota Balikpapan — Aidil Saputra Kirsan (DRAF konsep)
+info: Konsep pemerintahan digital berbasis RT untuk Kota Balikpapan — CV Cemerlang Sukses Perkasa (DRAF konsep)
 colorSchema: light
 favicon: /favicon.svg
 aspectRatio: 16/9
@@ -20,6 +20,7 @@ class: sampul
 
 <div class="sampul-isi">
 <div>
+<img src="/logo-satuetam.png" alt="Logo Satu Etam" class="logo-sampul">
 <p class="mono redup" style="font-size:16px">[Nama acara] · [Mitra] · [Tanggal]</p>
 
 # Satu <span class="aksen">Etam</span>. <span class="biru">Dari satu RT ke satu kota.</span>
@@ -32,8 +33,8 @@ class: sampul
 
 <div class="meta">
 <div>
-<p><b>Aidil Saputra Kirsan, S.ST., M.Tr.Kom.</b></p>
-<p class="redup">Dosen Sistem Informasi ITK · Founder Myst Tech</p>
+<p><b>CV Cemerlang Sukses Perkasa</b></p>
+<p class="redup">Pengembang Satu Etam</p>
 </div>
 <div style="text-align:right">
 <p class="redup mono" style="font-size:14px">draf konsep</p>
@@ -98,6 +99,7 @@ clicks: 4
 <!--
 [klik 1] Februari: awalnya hanya iuran RT 44 Sepinggan Baru, 142 rumah. Mei: data warga, KTP/KK.
 [klik 2] Juni–Juli: kebutuhan ketua RT masuk (surat, posyandu), lalu satu aplikasi bisa dipakai banyak RT.
+Sekarang dipakai lima RT di Sepinggan Baru: 44, 46, 47, 56, 64. Setiap RT tercatat lengkap dengan kecamatan & kelurahannya.
 [klik 3] Oktober: dasbor wali kota dengan data Satu Data Balikpapan (24 OPD, 91 indikator), tanpa data pribadi warga. Tanya Data.
 [klik 4] November: peta rumah (masih data demo). Panah biru: yang kita bahas hari ini.
 Pesan: konsep ini tumbuh dari kebutuhan nyata di lapangan, bukan dari brosur.
@@ -108,7 +110,7 @@ bagian: Skala
 clicks: 2
 ---
 
-# 1 RT sudah jalan, <span class="biru">1.784 RT menunggu</span>
+# 5 RT sudah jalan, <span class="biru">1.784 RT menunggu</span>
 
 <div style="margin-top:34px">
 <SeribuRt />
@@ -117,7 +119,7 @@ clicks: 2
 <p class="sumber">Jumlah RT per kelurahan: Bappeda Kota Balikpapan via Portal Satu Data Balikpapan (tahun data tidak dicantumkan di dataset).</p>
 
 <!--
-[klik 1] Satu titik hijau ini RT 44. Semua fitur sudah dipakai di sini.
+[klik 1] Lima titik hijau: RT 44, 46, 47, 56, dan 64 di Kelurahan Sepinggan Baru yang sudah memakai Satu Etam.
 [klik 2] 1.784 titik = semua RT di Balikpapan. Kerja kita bukan membangun 1.784 sistem, tetapi membuat
 satu pola yang cukup sederhana sehingga ketua RT mana pun bisa memakainya.
 -->
@@ -153,22 +155,25 @@ fitur itu tidak diprioritaskan.
 
 ---
 bagian: Arsitektur
-clicks: 4
+clicks: 5
 ---
 
-# Empat lapis, <span class="biru">dibangun dari bawah</span>
+# Satu permintaan surat, <span class="biru">melewati empat lapis</span>
 
-<div style="margin-top:30px">
-<LapisArsitektur />
+<div style="margin-top:22px">
+<PerjalananSurat />
 </div>
 
-<p class="sumber">Pola pertukaran data mengikuti prinsip Estonia X-Road (sejak 2001): instansi saling meminta data lewat satu lapisan yang dicatat — e-estonia.com.</p>
-
 <!--
-[klik 1] Fondasi: identitas. Siapa Anda (NIK/IKD, satu akun), dan apa yang boleh Anda lihat (peran + wilayah). Di aplikasi sekarang sudah ada: warga, bendahara, ketua RT, pemkot per wilayah.
-[klik 2] Pertukaran data: ini yang membuat "diisi sekali" mungkin. Setiap permintaan data dicatat: siapa, kapan, untuk apa.
-[klik 3] Modul layanan kecil-kecil, bisa dipasang bertahap. RT dulu, kelurahan, lalu dinas.
-[klik 4] Kanal: warga tidak dipaksa memasang aplikasi. WhatsApp dan kios kelurahan sama sahnya.
+Empat lapis dijelaskan lewat satu cerita, bukan daftar istilah.
+Baris paling atas = pintu yang dipakai warga; paling bawah = fondasi keamanan.
+[klik 1] Warga minta surat domisili lewat WhatsApp.
+[klik 2] Modul surat menerima. Modul tidak menyimpan data sendiri.
+[klik 3] Data KK diambil dari data warga RT yang sudah ada. Setiap pengambilan tercatat dan bisa dilihat warganya.
+  Pola ini meniru Estonia (X-Road, sejak 2001): instansi saling meminta data lewat satu jalur, tidak menyalin database.
+[klik 4] Identitas dicek, ketua RT menandatangani secara elektronik.
+[klik 5] Surat ber-QR kembali ke WhatsApp. Warga tidak mengisi formulir, tidak membawa fotokopi.
+Catatan: Balikpapan tidak memakai RW, jadi alurnya langsung RT → kelurahan.
 -->
 
 ---
@@ -219,11 +224,11 @@ clicks: 4
 <!--
 PETA INTERAKTIF. Bisa dijalankan dengan klik (→) atau dipilih langsung di atas peta / klik wilayahnya.
 [klik 1] Balikpapan Selatan. [klik 2] Kelurahan Sepinggan Baru. Batas kecamatan & kelurahan ini data resmi Satu Data Balikpapan.
-[klik 3] RT contoh: batas 9 titik, luas & keliling. Coba tombol lapisan: huni / desil / sasaran.
-  Desil: lihat rumah merah (desil 1–2) yang belum menerima bansos — ini bahan Dinas Sosial.
-[klik 4] Rumah A/27: kamera terbang ke titiknya, kartu rumah muncul (desil 3, ada balita, penerima bansos).
-Tombol "satelit" memuat citra Esri (butuh internet).
-JUJUR KE AUDIENS: RT, gang, rumah, dan fotonya adalah CONTOH yang dibangkitkan, bukan rumah sebenarnya.
+[klik 3] RT 44 Sepinggan Pratama: batas asli 30 titik (ditelusuri dari peta pengurus RT), ±4,96 ha, keliling ±880 m.
+  Garis putus-putus = pemisah Blok G (kiri) dan Blok H (kanan). Atap Blok G bisa diklik.
+[klik 4] Rumah G12/6: kamera terbang ke atapnya, kartu rumah = nomor + koordinat + citra atap. Tanpa nama/kontak/status.
+Tombol "satelit" memuat citra Esri (butuh internet). Coba pilih rumah Blok H: titiknya belum ditandai (citra masih lahan kosong).
+JUJUR KE AUDIENS: pencocokan nomor ke atap masih perkiraan; dikunci setelah ketua RT menandai rumah patokan.
 Untuk data asli: foto diambil ketua RT dengan izin pemilik, dan akses kartu rumah dibatasi sesuai UU PDP.
 -->
 
@@ -406,7 +411,7 @@ clicks: 4
 </div>
 
 <!--
-Fase 0 sudah selesai. [klik 1] Percontohan satu kelurahan (Sepinggan Baru), karena di sana sudah ada ketua RT yang memakai.
+Fase 0 sudah selesai: lima RT Sepinggan Baru. [klik 1] Percontohan satu kelurahan penuh (Sepinggan Baru), karena lima RT di sana sudah memakai.
 [klik 2] Satu kecamatan, layanan kelurahan. [klik 3] Satu kota. [klik 4] Replikasi.
 Durasi tiap fase sengaja tidak ditulis: ditentukan bersama mitra, setelah percontohan memberi angka nyata.
 -->
@@ -473,15 +478,13 @@ layout: center
 class: malam
 ---
 
-<div class="grid gap-14" style="grid-template-columns: 260px 1fr; align-items:center; text-align:left">
-<div class="potret" style="height:300px"><img src="/aidil.png" alt="Aidil Saputra Kirsan"></div>
-<div>
+<div style="text-align:center">
+<img src="/logo-satuetam.png" alt="Logo Satu Etam" class="logo-penutup">
 
 # Satu Etam: <span class="biru">dimulai dari RT, untuk kita semua.</span>
 
-<p class="redup" style="font-size:20px;margin-top:22px">Aidil Saputra Kirsan · Dosen Sistem Informasi ITK · <img src="/myst-mark.svg" alt="" class="logo-sebaris">Myst Tech</p>
+<p class="redup" style="font-size:21px;margin-top:22px"><b style="color:#10131a">CV Cemerlang Sukses Perkasa</b> · pengembang Satu Etam</p>
 <p class="mono samar" style="font-size:14px;margin-top:8px">diskusi & pertanyaan</p>
-</div>
 </div>
 
 <!--

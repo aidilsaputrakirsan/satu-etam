@@ -1,7 +1,8 @@
 # Konsep Satu Etam
 
 > **Draf konsep** — bahan diskusi sebelum pengembangan skala kota. Pendamping slide (`slides.md`).
-> Fitur bertanda *sudah jalan* atau *ada, data contoh* sudah ada di repo `sepingganbaru-rt`.
+> Disusun oleh CV Cemerlang Sukses Perkasa. Satu Etam sudah dipakai RT 44, 46, 47, 56, dan 64 Kelurahan Sepinggan Baru.
+> Fitur bertanda *sudah jalan* atau *ada, data contoh* sudah ada di aplikasi Satu Etam (repo `sepingganbaru-rt`).
 
 ## 1. Tujuan
 
@@ -47,12 +48,12 @@ Satu Etam menerjemahkannya menjadi satu kalimat kerja:
 
 1. **Identitas & keamanan:** NIK/IKD, satu akun (SSO), tanda tangan elektronik, peran + wilayah, enkripsi.
 2. **Pertukaran data:** katalog Satu Data, API antar-instansi, log baca, izin per keperluan.
-3. **Modul layanan:** RT/RW, kelurahan, kesehatan, sosial, aduan, kebencanaan, dan seterusnya. Modulnya kecil
+3. **Modul layanan:** RT, kelurahan, kesehatan, sosial, aduan, kebencanaan, dan seterusnya. Modulnya kecil
    dan bisa dipasang bertahap.
 4. **Kanal:** aplikasi warga (PWA), bot WhatsApp, kios kelurahan, dasbor pemkot, ruang kendali.
 
-Fondasi yang sudah ada di `sepingganbaru-rt`: Laravel 12 + Inertia + Vue 3, multi-RT dengan kode wilayah
-Kemendagri, peran warga/bendahara/ketua/pemkot/superadmin, dasbor pemkot tanpa data pribadi, sinkron Satu Data
+Fondasi yang sudah ada di `sepingganbaru-rt`: Laravel 12 + Inertia + Vue 3, multi-RT (setiap RT terhubung ke
+kecamatan & kelurahannya), peran warga/bendahara/ketua/pemkot/superadmin, dasbor pemkot tanpa data pribadi, sinkron Satu Data
 Balikpapan (24 OPD, 91 indikator), Tanya Data (8 analisis deterministik), peta choropleth, dan peta rumah (demo).
 
 ## 6. Peta: batas RT dan titik rumah
@@ -64,6 +65,13 @@ riwayat perubahan tersimpan. Batas RT menjadi poligon resmi di bawah poligon kel
 **Titik rumah.** Setiap rumah punya koordinat dan foto tampak depan (diambil ketua RT dengan izin pemilik).
 Penelusurannya bertingkat: Kecamatan → Kelurahan → RT → nomor rumah. Peta "terbang" ke titik, lalu kartu rumah
 tampil. Lapisannya: status huni, desil kesejahteraan, dan sasaran program (balita, lansia, bansos).
+
+**Contoh nyata di slide: RT 44, Sepinggan Pratama Blok G & H.** Batas (30 titik) dan garis pemisah Blok G/H
+ditelusuri dari peta yang ditandai pengurus RT: luas ±4,96 ha, keliling ±880 m. Atap Blok G berasal dari
+OpenStreetMap (ODbL). Nomor rumah dicocokkan ke atap secara berurutan, jadi masih PERKIRAAN sampai ketua RT
+menandai beberapa rumah patokan. Blok H (24 rumah) dan G14/2–G14/10 belum bertitik karena citra satelit
+di area itu masih lahan kosong. Kartu rumah di slide hanya berisi nomor, koordinat, dan citra atap: tanpa
+nama, kontak, maupun status kesejahteraan.
 
 **Batasan.** Kartu rumah adalah data pribadi. Aksesnya hanya untuk ketua RT setempat dan petugas dengan keperluan
 tercatat (mis. verifikasi bansos), bukan untuk semua akun pemkot.
@@ -187,7 +195,7 @@ Perpres 82/2023 Percepatan Transformasi Digital dan Keterpaduan Layanan Digital 
 
 | Fase | Cakupan | Isi |
 |---|---|---|
-| 0 | RT 44 (sudah) | Iuran, data warga, surat, posyandu, multi-RT, dasbor pemkot, Tanya Data (2026) |
+| 0 | 5 RT Sepinggan Baru (sudah) | RT 44, 46, 47, 56, 64: iuran, data warga, surat, posyandu, multi-RT, dasbor pemkot, Tanya Data (2026) |
 | 1 | 1 kelurahan | Percontohan Sepinggan Baru: semua RT, batas RT disahkan, lapor tamu, aduan |
 | 2 | 1 kecamatan | Layanan kelurahan (TTE + QR), aduan sampai dinas, pelatihan berjenjang |
 | 3 | 1 kota (1.784 RT) | Pertukaran data antar-OPD, peta tematik, arus kota, peringatan dini banjir |

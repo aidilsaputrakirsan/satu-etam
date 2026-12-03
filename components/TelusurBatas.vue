@@ -1,18 +1,36 @@
 <script setup>
-// Cara memetakan batas RT: ketua RT berjalan menyusuri batas dengan ponsel (GPS), titik sudut tercatat,
-// tumpang-tindih dengan RT tetangga ditandai, kelurahan mengesahkan. Bentuk = ilustrasi.
-// Per klik (frontmatter `clicks: 3`): 1 telusur · 2 tumpang-tindih · 3 disahkan (luas, keliling).
+// Cara memetakan batas RT, memakai bentuk batas RT 44 yang sebenarnya (dari data/wilayah.json): ketua RT menyusuri
+// batas dengan ponsel, titik sudut tercatat, irisan dengan RT tetangga ditandai (ILUSTRASI), kelurahan mengesahkan.
+// Per klik (frontmatter `clicks: 3`): 1 telusur · 2 irisan · 3 disahkan (luas, keliling).
 import { computed } from 'vue'
 import { useSlideContext, useNav } from '@slidev/client'
+import { wilayah } from '../utils/peta.js'
 
 const { $clicks } = useSlideContext()
 const { isPrintMode } = useNav()
 const k = computed(() => (isPrintMode.value ? 99 : $clicks.value))
 
-const titik = [[120, 80], [210, 56], [300, 60], [470, 92], [520, 210], [480, 330], [300, 352], [150, 320], [90, 200]]
-const d = 'M' + titik.map((p) => p.join(' ')).join(' L') + ' Z'
-const tetangga = 'M445 118 L445 87 L640 70 L690 230 L520 250 L505 236 L470 190 Z'
-const timpa = 'M445 87 L470 92 L520 210 L511 236 L505 236 L470 190 L445 118 Z'
+// Normalisasi batas RT 44 ke kotak 720×410
+const RT = wilayah.rt
+const xs = RT.titik.map((t) => t.x), ys = RT.titik.map((t) => t.y)
+const x0 = Math.min(...xs), y0 = Math.min(...ys), sk = Math.min(560 / (Math.max(...xs) - x0), 370 / (Math.max(...ys) - y0))
+const ox = 60 + (560 - (Math.max(...xs) - x0) * sk) / 2, oy = 20
+const semua = RT.titik.map((t) => [ox + (t.x - x0) * sk, oy + (t.y - y0) * sk])
+const d = 'M' + semua.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L') + ' Z'
+const titik = semua.filter((_, i) => i % 3 === 0) // penanda titik sudut (disederhanakan)
+
+// RT tetangga ILUSTRASI di sisi timur: segmen batas timur, digeser ke dalam (irisan) dan ke luar
+const lebar = (Math.max(...xs) - x0) * sk, tengah = ox + lebar / 2
+const timur = semua.filter((p) => p[0] > tengah + lebar * 0.25)
+const ruas = timur.slice(1, Math.ceil(timur.length * 0.6))
+const geser = (pts, dx) => pts.map(([x, y]) => [x + dx, y])
+const jalur = (pts) => 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L') + ' Z'
+const tetangga = jalur([...geser(ruas, -14), ...geser(ruas, 110).reverse()])
+const timpa = jalur([...ruas, ...geser(ruas, -14).reverse()])
+const posTetangga = [ruas[Math.floor(ruas.length / 2)][0] + 60, ruas[Math.floor(ruas.length / 2)][1]]
+const luasHa = (RT.luas_m2 / 10000).toFixed(2).replace('.', ',')
+const keliling = RT.keliling_m.toLocaleString('id-ID')
+
 const langkah = [
   { no: '01', judul: 'Telusuri', isi: 'Ketua RT berjalan menyusuri batas. Ponsel mencatat titik sudut (lintang, bujur) setiap belokan.' },
   { no: '02', judul: 'Cocokkan', isi: 'Sistem menandai bagian yang beririsan dengan RT tetangga. Dua ketua RT menyepakatinya di peta.' },
@@ -35,13 +53,13 @@ const aktif = computed(() => Math.min(k.value, 3))
         <line v-for="i in 5" :key="'h' + i" x1="0" x2="720" :y1="i * 80" :y2="i * 80" />
       </g>
       <path :d="tetangga" :class="['muncul', { ya: k >= 2 }]" stroke="#7b8190" stroke-dasharray="5 5" stroke-width="1.6" />
-      <text x="600" y="160" :class="['muncul', 'mono', 'samar', { ya: k >= 2 }]">RT 45</text>
+      <text :x="posTetangga[0]" :y="posTetangga[1]" :class="['muncul', 'mono', 'samar', { ya: k >= 2 }]">RT tetangga</text>
       <path :d="d" :fill="k >= 3 ? 'rgba(11,122,110,.12)' : 'transparent'" stroke="#0b7a6e" stroke-width="3" pathLength="1"
             class="garis" :style="{ strokeDasharray: 1, strokeDashoffset: k >= 1 ? 0 : 1 }" />
       <path :d="timpa" fill="url(#arsir)" :class="['muncul', { ya: k === 2 }]" />
       <g v-for="(p, i) in titik" :key="i" :class="['muncul', { ya: k >= 1 }]" :style="{ transitionDelay: k === 1 ? i * 0.22 + 's' : '0s' }">
-        <circle :cx="p[0]" :cy="p[1]" r="6" fill="#fff" stroke="#0b7a6e" stroke-width="2.5" />
-        <text :x="p[0] + (p[0] > 300 ? 12 : -12)" :y="p[1] - 10" :text-anchor="p[0] > 300 ? 'start' : 'end'" class="mono aksen">{{ i + 1 }}</text>
+        <circle :cx="p[0]" :cy="p[1]" r="5" fill="#fff" stroke="#0b7a6e" stroke-width="2.5" />
+        
       </g>
       <g v-if="k === 1 && !isPrintMode" class="pejalan">
         <circle r="9" fill="#1f62d6" stroke="#fff" stroke-width="3">
@@ -49,8 +67,8 @@ const aktif = computed(() => Math.min(k.value, 3))
         </circle>
       </g>
       <g :class="['muncul', { ya: k >= 3 }]">
-        <text x="300" y="200" text-anchor="middle" class="besar">5,5 ha</text>
-        <text x="300" y="228" text-anchor="middle" class="mono samar">keliling 875 m · 9 titik</text>
+        <text x="340" y="200" text-anchor="middle" class="besar">{{ luasHa }} ha</text>
+        <text x="340" y="228" text-anchor="middle" class="mono samar">RT 44 · keliling {{ keliling }} m</text>
       </g>
     </svg>
     <div class="langkah">

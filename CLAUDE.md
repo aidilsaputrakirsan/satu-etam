@@ -1,14 +1,17 @@
 # Satu Etam — slide konsep pemerintahan digital berbasis RT (Slidev)
 
-Presentasi Aidil Saputra Kirsan. Jawab dalam Bahasa Indonesia, santai tapi jelas.
+Presentasi atas nama **CV Cemerlang Sukses Perkasa** (pengembang Satu Etam). JANGAN menampilkan nama, foto, atau
+jabatan pribadi Aidil di slide. Logo: `public/logosatuetam.jpeg` (asli) → `public/logo-satuetam.png` (dipotong, dipakai
+di sampul, header, penutup; latar putih dibuat transparan). Jawab dalam Bahasa Indonesia, santai tapi jelas.
 **Status: DRAF KONSEP.** Audiens, acara, tanggal belum ada → placeholder `[Nama acara] · [Mitra] · [Tanggal]` di sampul.
 Konsep lengkap (fitur, arsitektur, privasi, peta jalan, pertanyaan terbuka) di `KONSEP.md`.
+Pengguna saat ini: RT 44, 46, 47, 56, 64 Kelurahan Sepinggan Baru. Balikpapan TIDAK memakai RW.
 Sistem aslinya = repo `~/Projects/sepingganbaru-rt` (nama aplikasi sudah "Satu Etam"). Slide ini TIDAK berisi kode aplikasi.
 
 ## Benang merah
 > Data warga cukup diisi sekali di RT, dipakai bersama lewat jalur yang tercatat, dan jejaknya bisa dilihat warga.
 Alur: tujuan → masalah (data diminta berulang) → jejak tumbuh RT 44 (2026) → 1 RT vs 1.784 RT → tiga ukuran
-(cepat/transparan/berorientasi masyarakat) → 4 lapis arsitektur → peta (telusur batas RT, peta interaktif) → rasi 51 fitur
+(cepat/transparan/berorientasi masyarakat) → 4 lapis lewat satu permintaan surat → peta (telusur batas RT, peta interaktif) → rasi 51 fitur
 → alur aduan → Tanya Data → arus kota (arus, bukan nama) → kota lain → akses bertingkat → peta jalan → risiko → yang dibutuhkan → penutup.
 
 ## Jalankan
@@ -35,10 +38,10 @@ Garis SVG ber-`vector-effect="non-scaling-stroke"` → tebal dalam piksel layar,
 | `SampulEtam.vue` | 1 | batas kecamatan asli tergambar, 34 titik kelurahan → satu simpul |
 | `SekaliIsi.vue` | 3 | 6 loket minta KK berulang → diisi sekali di RT (`clicks: 2`) |
 | `JejakTumbuh.vue` | 4 | garis waktu fitur 2026 dari migrasi sepingganbaru-rt (`clicks: 4`) |
-| `SeribuRt.vue` | 5 | canvas 1.784 titik RT, gelombang dari RT 44 (`clicks: 2`) |
-| `LapisArsitektur.vue` | 7 | 4 lapis dari bawah (`clicks: 4`) |
-| `TelusurBatas.vue` | 9 | telusur GPS → irisan RT tetangga → disahkan (`clicks: 3`) |
-| `PetaWilayah.vue` | 10 | PETA INTERAKTIF: pilihan kecamatan→kelurahan→RT→rumah, animasi terbang, kartu rumah, lapisan huni/desil/sasaran, tombol satelit Esri (`clicks: 4`, rumah sorot `A/27`) |
+| `SeribuRt.vue` | 5 | canvas 1.784 titik RT, 5 RT pengguna menyala, gelombang (`clicks: 2`) |
+| `PerjalananSurat.vue` | 7 | 4 lapis lewat satu cerita: minta surat domisili via WhatsApp → modul → jalur data → identitas → surat ber-QR (`clicks: 5`). Tanpa RW (Balikpapan tidak memakai RW) |
+| `TelusurBatas.vue` | 9 | bentuk batas RT 44 asli: telusur → irisan RT tetangga (ilustrasi) → disahkan 4,96 ha (`clicks: 3`) |
+| `PetaWilayah.vue` | 10 | PETA INTERAKTIF: pilihan kecamatan→kelurahan→RT→rumah, animasi terbang, kartu rumah, RT 44 Sepinggan Pratama Blok G/H, atap G bisa diklik, kartu = nomor + koordinat + citra atap, tombol satelit Esri (`clicks: 4`, rumah sorot `G12/6`) |
 | `RasiFitur.vue` | 11 | rasi 10 klaster / 51 fitur dari `data/fitur.js`, hover/klik (`clicks: 10`) |
 | `AlurAduan.vue` | 12 | 6 gerbang aduan (`clicks: 6`), batas waktu = usulan |
 | `TanyaData.vue` | 13 | pertanyaan terketik → langkah → batang (DATA CONTOH) (`clicks: 3`) |
@@ -48,7 +51,10 @@ Garis SVG ber-`vector-effect="non-scaling-stroke"` → tebal dalam piksel layar,
 ## Data
 - `data/wilayah.json` — dibangkitkan `scripts/siapkan-peta.py`. Batas kecamatan/kelurahan = ASLI (Satu Data Balikpapan,
   diproses di sepingganbaru-rt). Proyeksi Web Mercator, satuan piksel dunia zoom 16 dikurangi `meta.asal` (pas dengan ubin XYZ).
-  RT contoh, RT tetangga, gang, 136 rumah = DIBANGKITKAN (benih 44) — ilustrasi, wajib berlabel "contoh".
+  RT 44 (`wilayah.rt`) = ASLI dari `data/sumber/`: `rt44-batas.json` (batas 30 titik + pemisah G/H, ditelusuri dari
+  screenshot Google Maps yang ditandai user, digeoreferensi ke jalan OSM), `osm-rt44.json` (bangunan & jalan OSM, ODbL),
+  `rt44-nomor.json` (142 nomor rumah G1/1…H7/5, HANYA kolom nomor). Nomor → atap G = PERKIRAAN (urut per baris).
+  Blok H (24) + G14/2–G14/10 belum bertitik (citra Esri masih lahan kosong). Esri di sini maks zoom 18.
 - `utils/peta.js` — proyeksi, ubin satelit, animasi terbang, bingkai.
 - `data/fitur.js` — satu sumber katalog fitur (status `ada`/`demo`/`usul`) untuk slide & KONSEP.md §8.
 - `public/rumah/*.jpg` — 16 foto Wikimedia Commons CC BY-SA dari sepingganbaru-rt (`app/Support/FotoRumahDemo.php` = daftar
@@ -65,8 +71,8 @@ Garis SVG ber-`vector-effect="non-scaling-stroke"` → tebal dalam piksel layar,
 Angka Tanya Data, luas RT contoh, arus pintu = ilustrasi/contoh.
 
 ## Privasi
-Jangan menampilkan data warga asli (nama, NIK, foto rumah asli, koordinat rumah asli). Arus kota dibingkai sebagai
-hitungan agregat, BUKAN pelacakan individu. Satelit di level RT menampilkan permukiman sungguhan → titik & data tetap berlabel contoh.
+Jangan menampilkan data warga asli (nama, NIK, kontak, foto rumah). Koordinat & atap RT 44 boleh (keputusan user). Arus kota dibingkai sebagai
+hitungan agregat, BUKAN pelacakan individu. Kartu rumah RT 44 hanya nomor + koordinat + citra atap: JANGAN tempelkan nama, kontak, status, atau desil (karangan) ke rumah asli.
 
 ## TODO
 - Isi acara/mitra/tanggal di sampul; sesuaikan slide "Langkah berikutnya" dengan audiens.

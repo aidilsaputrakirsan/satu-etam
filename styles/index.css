@@ -114,3 +114,6 @@ li.pancing { list-style: none; margin: 18px 0 0; padding: 14px 0 0 0; border-top
 .sampul-isi { display: grid; grid-template-columns: 1fr 520px; gap: 16px; align-items: center; flex: 1; }
 .sampul .sampul-isi h1 { font-size: 56px; }
 .malam.slidev-layout h1 { font-size: 50px; max-width: 1060px; }
+.logo-sampul { height: 74px; width: auto; margin: 0 0 18px -6px; display: block; }
+.logo-penutup { height: 120px; width: auto; margin: 0 auto 26px; display: block; }
+.malam.slidev-layout .logo-penutup + h1 { margin: 0 auto; }

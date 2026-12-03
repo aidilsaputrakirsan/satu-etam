@@ -17,7 +17,7 @@ const peristiwa = [
   { b: 2, h: 10, grup: 1, t: -1, judul: 'Iuran RT 44', ket: '142 rumah, tagihan, bukti bayar, laporan kas' },
   { b: 5, h: 28, grup: 1, t: 1, judul: 'Data warga', ket: 'KTP/KK, pemilik & pengontrak' },
   { b: 6, h: 11, grup: 2, t: -2, judul: 'Surat & posyandu', ket: 'surat pengantar bernomor, ukur balita' },
-  { b: 7, h: 6, grup: 2, t: 2, judul: 'Multi-RT', ket: 'satu aplikasi, banyak RT, kode Kemendagri' },
+  { b: 7, h: 6, grup: 2, t: 2, judul: 'Banyak RT', ket: 'satu aplikasi, data tiap RT terpisah' },
   { b: 10, h: 22, grup: 3, t: -1, kanan: true, judul: 'Dasbor pemkot', ket: '24 OPD · 91 indikator Satu Data · tanpa data pribadi' },
   { b: 10, h: 23, grup: 3, t: 1, kanan: true, judul: 'Tanya Data', ket: '8 analisis, jawaban + sumber' },
   { b: 11, h: 11, grup: 4, t: 1, judul: 'Peta rumah', ket: 'titik rumah, desil, sasaran (data demo)' },

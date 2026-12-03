@@ -1,6 +1,6 @@
 <script setup>
-// 1.784 titik = 1.784 RT di Balikpapan (Bappeda via Satu Data Balikpapan). Satu titik = RT 44 yang sudah jalan.
-// Per klik (frontmatter `clicks: 2`): 1 titik RT 44 menyala + label · 2 gelombang menyebar ke semua titik.
+// 1.784 titik = 1.784 RT di Balikpapan (Bappeda via Satu Data Balikpapan). Lima titik = RT 44, 46, 47, 56, 64
+// Sepinggan Baru yang sudah memakai Satu Etam. Per klik (frontmatter `clicks: 2`): 1 lima titik menyala + label · 2 gelombang.
 // Digambar di canvas supaya ringan. Ekspor: semua titik menyala.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlideContext, useNav } from '@slidev/client'
@@ -11,7 +11,8 @@ const k = computed(() => (isPrintMode.value ? 99 : $clicks.value))
 
 const JUMLAH = 1784, KOLOM = 72
 const W = 760, JARAK = W / KOLOM, BARIS = Math.ceil(JUMLAH / KOLOM), H = BARIS * JARAK
-const SATU = 12 * KOLOM + 30 // posisi "RT 44" di tengah agak ke kiri
+const SATU = 12 * KOLOM + 30 // pusat kelompok lima RT pengguna
+const LIMA = [SATU - KOLOM, SATU - 1, SATU, SATU + 1, SATU + KOLOM] // RT 44, 46, 47, 56, 64
 const kanvas = ref(null)
 let ctx, raf, mulai = 0
 
@@ -23,7 +24,7 @@ function gambar(waktu) {
     const x = (i % KOLOM) * JARAK + JARAK / 2, y = Math.floor(i / KOLOM) * JARAK + JARAK / 2
     const d = Math.hypot(x - sx, y - sy)
     let warna = '#cbd0d9', r = 2.1
-    if (i === SATU && k.value >= 1) { warna = '#0b7a6e'; r = 4.2 }
+    if (LIMA.includes(i) && k.value >= 1) { warna = '#0b7a6e'; r = 3.6 }
     else if (d < jangkau) { const segar = jangkau - d < 30; warna = segar ? '#1f62d6' : 'rgba(11,122,110,.55)'; r = segar ? 2.8 : 2.2 }
     ctx.fillStyle = warna
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
@@ -53,13 +54,13 @@ const posSatu = { x: (SATU % KOLOM) * JARAK + JARAK / 2, y: Math.floor(SATU / KO
     <div class="kanvas-wrap" :style="{ width: W + 'px', height: H + 'px' }">
       <canvas ref="kanvas" :style="{ width: W + 'px', height: H + 'px' }" aria-hidden="true" />
       <div class="penanda muncul" :class="{ ya: k >= 1 }" :style="{ left: posSatu.x + 'px', top: posSatu.y + 'px' }">
-        <span class="garis" /><span class="teks">RT 44 Sepinggan Baru<br><b>sudah berjalan</b></span>
+        <span class="garis" /><span class="teks">RT 44, 46, 47, 56, 64<br><b>Sepinggan Baru, sudah berjalan</b></span>
       </div>
     </div>
     <div class="samping">
       <div class="muncul" :class="{ ya: k >= 1 }">
-        <p class="angka aksen">1</p>
-        <p class="ket">RT memakai sistem lengkap: iuran, data warga, surat, posyandu.</p>
+        <p class="angka aksen">5</p>
+        <p class="ket">RT di Kelurahan Sepinggan Baru sudah memakai Satu Etam: iuran, data warga, surat, posyandu.</p>
       </div>
       <div class="muncul" :class="{ ya: k >= 2 }">
         <p class="angka biru">1.784</p>

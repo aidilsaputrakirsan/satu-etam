@@ -1,5 +1,5 @@
 <script setup>
-// Peta jalan: lingkaran wilayah yang membesar — RT 44 → satu kelurahan → satu kecamatan → satu kota → Kaltim.
+// Peta jalan: lingkaran wilayah yang membesar — 5 RT Sepinggan Baru → satu kelurahan → satu kecamatan → satu kota → Kaltim.
 // Per klik (frontmatter `clicks: 4`): fase 1..4 menyala. Fase 0 sudah selesai sejak awal. Durasi tidak dicantumkan (diputuskan bersama mitra).
 import { computed } from 'vue'
 import { useSlideContext, useNav } from '@slidev/client'
@@ -9,8 +9,8 @@ const { isPrintMode } = useNav()
 const k = computed(() => (isPrintMode.value ? 99 : $clicks.value))
 
 const fase = [
-  { no: 0, cakup: 'RT 44', r: 22, judul: 'Sudah berjalan', isi: 'Iuran, data warga, surat, posyandu; multi-RT; dasbor pemkot & Tanya Data (2026).' },
-  { no: 1, cakup: '1 kelurahan', r: 52, judul: 'Percontohan Sepinggan Baru', isi: 'Semua RT bergabung. Batas RT dipetakan dan disahkan lurah. Lapor tamu & aduan dibuka.' },
+  { no: 0, cakup: '5 RT', r: 22, judul: 'Sudah berjalan', isi: 'RT 44, 46, 47, 56, 64 Sepinggan Baru: iuran, data warga, surat, posyandu; dasbor pemkot & Tanya Data (2026).' },
+  { no: 1, cakup: '1 kelurahan', r: 52, judul: 'Percontohan Sepinggan Baru', isi: 'Semua RT di kelurahan bergabung. Batas RT dipetakan dan disahkan lurah. Lapor tamu & aduan dibuka.' },
   { no: 2, cakup: '1 kecamatan', r: 92, judul: 'Layanan kelurahan', isi: 'Surat bertanda tangan elektronik + QR. Aduan sampai dinas. Pelatihan ketua RT berjenjang.' },
   { no: 3, cakup: '1 kota', r: 140, judul: 'Balikpapan, 1.784 RT', isi: 'Pertukaran data antar-OPD, peta tematik, arus kota, peringatan dini banjir.' },
   { no: 4, cakup: 'Kaltim', r: 196, judul: 'Direplikasi', isi: 'Pola yang sama untuk kota/kabupaten tetangga, termasuk penyangga IKN.' },
@@ -27,7 +27,7 @@ const aktif = computed(() => Math.min(k.value, 4))
                 :stroke-dasharray="aktif >= f.no ? '' : '4 6'" class="cincin" />
         <text v-if="f.no > 0" x="220" :y="210 - f.r + 18" text-anchor="middle" class="cakup" :class="{ ya: aktif >= f.no }">{{ f.cakup }}</text>
       </g>
-      <text x="220" y="215" text-anchor="middle" class="inti">RT 44</text>
+      <text x="220" y="215" text-anchor="middle" class="inti">5 RT</text>
     </svg>
     <div class="daftar">
       <div v-for="f in fase" :key="f.no" :class="{ mati: f.no > aktif, fokus: f.no === aktif && f.no > 0 && !isPrintMode }">
